@@ -103,12 +103,16 @@ abstract final class CardOcrSuggestions {
   static final RegExp _headingLine = RegExp(
     r'^([А-ЯЁA-Z][^.!?:]{1,42}):\s*(.*)$',
   );
+  static final RegExp _inlineHeadingSplit = RegExp(
+    r'([.!?…]["»”)\]]*)\s+(?=[А-ЯЁA-Z][^.!?:]{1,42}:\s*\S)',
+  );
   static final RegExp _startsLowercase = RegExp(r'^[а-яёa-z,;)\]]');
   static final RegExp _endsSentence = RegExp(r'[.!?…]["»”)\]]*$');
 
   /// Suggests reflowed paragraphs (joining narrow column wraps and ignoring
   /// spurious blank lines before lowercase continuations) and optional
-  /// ability-section splits.
+  /// ability-section splits (including inline `Заголовок: текст` blocks after
+  /// sentence punctuation).
   static CardOcrSuggestion suggest(String raw) {
     final lines = raw
         .replaceAll('\r\n', '\n')
@@ -116,6 +120,7 @@ abstract final class CardOcrSuggestions {
         .split('\n')
         .map((line) => line.replaceAll(RegExp(r'[ \t]+'), ' ').trim())
         .where((line) => line.isNotEmpty && _hasWordChar.hasMatch(line))
+        .expand((line) => _splitInlineHeadings(line))
         .toList();
 
     if (lines.isEmpty) {
@@ -184,6 +189,20 @@ abstract final class CardOcrSuggestions {
       reflowedText: paragraphs.join('\n\n'),
       sections: sections,
     );
+  }
+
+  static List<String> _splitInlineHeadings(String line) {
+    final parts = <String>[];
+    var start = 0;
+    for (final m in _inlineHeadingSplit.allMatches(line)) {
+      final cut = m.start + m.group(1)!.length;
+      final piece = line.substring(start, cut).trim();
+      if (piece.isNotEmpty) parts.add(piece);
+      start = m.end;
+    }
+    final tail = line.substring(start).trim();
+    if (tail.isNotEmpty) parts.add(tail);
+    return parts;
   }
 }
 

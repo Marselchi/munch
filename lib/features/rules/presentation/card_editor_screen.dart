@@ -479,6 +479,51 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     );
   }
 
+  void _applySuggestedSections({
+    required _EditableSection section,
+    required bool isEpic,
+    required List<CardOcrSection> suggestedSections,
+  }) {
+    if (suggestedSections.isEmpty) return;
+    final first = suggestedSections.first;
+    final currentHeading = section.heading.text.trim();
+
+    if (suggestedSections.length == 1) {
+      if (currentHeading.isNotEmpty || first.heading.isEmpty) return;
+      setState(() {
+        section.heading.text = first.heading;
+        section.text.text = first.text;
+        _lineBreaksOpen.remove(section.text);
+      });
+      return;
+    }
+
+    final list = isEpic ? _epicSections : _baseSections;
+    final idx = list.indexOf(section);
+    if (idx < 0) return;
+
+    setState(() {
+      if (first.heading.isEmpty) {
+        section.text.text = first.text;
+      } else if (currentHeading.isEmpty) {
+        section.heading.text = first.heading;
+        section.text.text = first.text;
+      } else if (currentHeading == first.heading) {
+        section.text.text = first.text;
+      } else {
+        // Keep the user's existing label intact without dropping first.heading.
+        section.text.text = '${first.heading}: ${first.text}';
+      }
+      for (var i = 1; i < suggestedSections.length; i++) {
+        final sec = suggestedSections[i];
+        final editable = _EditableSection(heading: sec.heading, text: sec.text);
+        list.insert(idx + i, editable);
+        _previewOpen.add(editable.text);
+      }
+      _lineBreaksOpen.remove(section.text);
+    });
+  }
+
   Widget _buildSectionEditor({
     required _EditableSection section,
     required bool isEpic,
@@ -490,6 +535,16 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
     final lineCount = section.text.text.isEmpty
         ? 0
         : section.text.text.split('\n').length;
+    final suggestion = CardOcrSuggestions.suggest(section.text.text);
+    final hasEmptyHeading = section.heading.text.trim().isEmpty;
+    final canExtractSingleHeading =
+        suggestion.sections.length == 1 &&
+        suggestion.sections.first.heading.isNotEmpty &&
+        hasEmptyHeading;
+    final canSplitMultiple = suggestion.sections.length > 1;
+    final showColonSuggestionBanner =
+        !(showLines && hasNewline) &&
+        (canExtractSingleHeading || canSplitMultiple);
     final accent = isEpic ? AppColors.epicPurple : AppColors.primaryGold;
 
     return Card(
@@ -512,6 +567,7 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: section.heading,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: isEpic
                           ? 'Заголовок (эпик)'
@@ -534,18 +590,14 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            TextFormField(
+            VisibleNewlinesField(
               controller: section.text,
-              maxLines: null,
               minLines: 4,
               onChanged: (_) => setState(() {}),
               style: const TextStyle(height: 1.5, fontSize: 14),
-              decoration: const InputDecoration(
-                labelText: 'Описание способности',
-                hintText: 'Обычный текст автоматически связывается с глоссарием. Можно вставить [[Текст|id]].',
-                helperText: '↵ = перенос строки • пустая строка = новый абзац',
-                alignLabelWithHint: true,
-              ),
+              labelText: 'Описание способности',
+              hintText: 'Обычный текст автоматически связывается с глоссарием. Можно вставить [[Текст|id]].',
+              helper: const _LineBreakHelper(),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -651,10 +703,23 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                 ),
               ],
             ),
+            if (showColonSuggestionBanner) ...[
+              const SizedBox(height: 8),
+              _ColonSplitSuggestionBar(
+                suggestion: suggestion,
+                hasEmptyHeading: hasEmptyHeading,
+                onApply: () => _applySuggestedSections(
+                  section: section,
+                  isEpic: isEpic,
+                  suggestedSections: suggestion.sections,
+                ),
+              ),
+            ],
             if (showLines && hasNewline) ...[
               const SizedBox(height: 8),
               _LineBreaksInspector(
                 text: section.text.text,
+                hasEmptyHeading: hasEmptyHeading,
                 onChanged: (nextText) {
                   setState(() {
                     section.text.value = TextEditingValue(
@@ -665,25 +730,11 @@ class _CardEditorScreenState extends ConsumerState<CardEditorScreen> {
                     );
                   });
                 },
-                onSplitSections: (suggestedSections) {
-                  final list = isEpic ? _epicSections : _baseSections;
-                  final idx = list.indexOf(section);
-                  if (idx < 0 || suggestedSections.length < 2) return;
-                  setState(() {
-                    section.heading.text = suggestedSections.first.heading;
-                    section.text.text = suggestedSections.first.text;
-                    for (var i = 1; i < suggestedSections.length; i++) {
-                      final sec = suggestedSections[i];
-                      final editable = _EditableSection(
-                        heading: sec.heading,
-                        text: sec.text,
-                      );
-                      list.insert(idx + i, editable);
-                      _previewOpen.add(editable.text);
-                    }
-                    _lineBreaksOpen.remove(section.text);
-                  });
-                },
+                onSplitSections: (suggestedSections) => _applySuggestedSections(
+                  section: section,
+                  isEpic: isEpic,
+                  suggestedSections: suggestedSections,
+                ),
               ),
             ],
             if (showPreview) ...[
@@ -1306,13 +1357,87 @@ class _CropMaskPainter extends CustomPainter {
 /// Visualizes exact raw line breaks produced by OCR (or typed manually) and
 /// lets the user merge lines, turn breaks into paragraph breaks, or opt into
 /// the smart reflow / section-split suggestion.
+class _ColonSplitSuggestionBar extends StatelessWidget {
+  final CardOcrSuggestion suggestion;
+  final bool hasEmptyHeading;
+  final VoidCallback onApply;
+
+  const _ColonSplitSuggestionBar({
+    required this.suggestion,
+    required this.hasEmptyHeading,
+    required this.onApply,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sections = suggestion.sections;
+    final first = sections.first;
+    final extraCount = sections.length - 1;
+    final String summary;
+    final String actionLabel;
+
+    if (sections.length == 1) {
+      summary = '«${first.heading}» до «:» можно вынести в заголовок';
+      actionLabel = 'В заголовок';
+    } else if (hasEmptyHeading && first.heading.isNotEmpty) {
+      summary = '«${first.heading}» в заголовок и ещё $extraCount разд. по «:»';
+      actionLabel = 'По разделам (${sections.length})';
+    } else {
+      summary =
+          'Текст с «:» можно вынести в новые разделы (${sections.length})';
+      actionLabel = 'По разделам (${sections.length})';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.accentBlue.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.accentBlue.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.call_split, size: 15, color: AppColors.accentBlue),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              summary,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 30),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            onPressed: onApply,
+            child: Text(
+              actionLabel,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.accentBlue,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _LineBreaksInspector extends StatelessWidget {
   final String text;
+  final bool hasEmptyHeading;
   final ValueChanged<String> onChanged;
   final ValueChanged<List<CardOcrSection>> onSplitSections;
 
   const _LineBreaksInspector({
     required this.text,
+    required this.hasEmptyHeading,
     required this.onChanged,
     required this.onSplitSections,
   });
@@ -1327,6 +1452,10 @@ class _LineBreaksInspector extends StatelessWidget {
     final canSuggestReflow =
         suggestion.reflowedText.isNotEmpty &&
         suggestion.reflowedText != text.trim();
+    final canExtractHeading =
+        suggestion.sections.length == 1 &&
+        suggestion.sections.first.heading.isNotEmpty &&
+        hasEmptyHeading;
     final canSplitSections = suggestion.sections.length > 1;
 
     return Container(
@@ -1374,7 +1503,7 @@ class _LineBreaksInspector extends StatelessWidget {
                         style: TextStyle(fontSize: 11.5),
                       ),
                     ),
-                  if (canSplitSections)
+                  if (canExtractHeading || canSplitSections)
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 30),
@@ -1387,7 +1516,9 @@ class _LineBreaksInspector extends StatelessWidget {
                         color: AppColors.accentBlue,
                       ),
                       label: Text(
-                        'По разделам (${suggestion.sections.length})',
+                        canSplitSections
+                            ? 'По разделам (${suggestion.sections.length})'
+                            : 'В заголовок',
                         style: const TextStyle(
                           fontSize: 11.5,
                           color: AppColors.accentBlue,
@@ -1470,11 +1601,13 @@ class _LineBreaksInspector extends StatelessWidget {
           ),
           if (hasTrailingBreak) ...[
             const SizedBox(width: 6),
-            Text(
-              isEmpty ? '↵↵' : '↵',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+            Tooltip(
+              message: isEmpty
+                  ? 'Новый абзац (пустая строка)'
+                  : 'Перенос строки',
+              child: _ReturnIcons(
+                count: isEmpty ? 2 : 1,
+                size: 13,
                 color: isEmpty ? AppColors.primaryGold : AppColors.textMuted,
               ),
             ),
@@ -1521,14 +1654,415 @@ class _LineBreaksInspector extends StatelessWidget {
             },
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                '↵↵ Абзац',
-                style: TextStyle(fontSize: 11, color: AppColors.primaryGold),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ReturnIcons(
+                    count: 2,
+                    size: 12,
+                    color: AppColors.primaryGold,
+                  ),
+                  SizedBox(width: 3),
+                  Text(
+                    'Абзац',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primaryGold,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+class _ReturnIcons extends StatelessWidget {
+  final int count;
+  final double size;
+  final Color color;
+
+  const _ReturnIcons({this.count = 1, required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < count; i++)
+          Icon(Icons.keyboard_return, size: size, color: color),
+      ],
+    );
+  }
+}
+
+class _LineBreakHelper extends StatelessWidget {
+  const _LineBreakHelper();
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(fontSize: 12, color: AppColors.textSecondary);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ReturnIcons(size: 13, color: AppColors.textSecondary),
+            SizedBox(width: 3),
+            Text('= перенос строки', style: style),
+          ],
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 4,
+              height: 4,
+              margin: const EdgeInsets.only(right: 8),
+              decoration: const BoxDecoration(
+                color: AppColors.textMuted,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const Text('пустая строка = новый абзац', style: style),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Describes a single rendered hard newline marker inside [VisibleNewlinesField].
+@visibleForTesting
+class NewlineMarker {
+  final Offset offset;
+  final bool isBlankLine;
+  final double lineHeight;
+
+  const NewlineMarker({
+    required this.offset,
+    required this.isBlankLine,
+    required this.lineHeight,
+  });
+}
+
+/// Multi-line text field that paints vector return arrows directly at every
+/// hard `\n` and highlights blank paragraph-break lines without modifying the
+/// underlying text, cursor offsets, or IME composition.
+class VisibleNewlinesField extends StatefulWidget {
+  final TextEditingController controller;
+  final int minLines;
+  final ValueChanged<String>? onChanged;
+  final TextStyle style;
+  final String labelText;
+  final String? hintText;
+  final Widget? helper;
+
+  const VisibleNewlinesField({
+    super.key,
+    required this.controller,
+    this.minLines = 4,
+    this.onChanged,
+    required this.style,
+    required this.labelText,
+    this.hintText,
+    this.helper,
+  });
+
+  /// Computes exact visual caret positions for every hard `\n` in [text] so
+  /// soft word-wraps produce no marker while real breaks align pixel-for-pixel.
+  @visibleForTesting
+  static List<NewlineMarker> computeNewlineMarkers({
+    required String text,
+    required TextStyle style,
+    required StrutStyle strutStyle,
+    required TextDirection textDirection,
+    required TextScaler textScaler,
+    required Locale? locale,
+    required double maxTextWidth,
+  }) {
+    if (text.isEmpty || !text.contains('\n') || maxTextWidth <= 0) {
+      return const [];
+    }
+
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      strutStyle: strutStyle,
+      textDirection: textDirection,
+      textScaler: textScaler,
+      locale: locale,
+      textWidthBasis: TextWidthBasis.parent,
+    )..layout(minWidth: 0, maxWidth: maxTextWidth);
+
+    final lineHeight = painter.preferredLineHeight;
+    final markers = <NewlineMarker>[];
+    var lineStart = 0;
+
+    for (var i = 0; i < text.length; i++) {
+      if (text.codeUnitAt(i) != 0x0A) continue;
+      final isBlankLine = text.substring(lineStart, i).trim().isEmpty;
+      final offset = painter.getOffsetForCaret(
+        TextPosition(offset: i),
+        Rect.zero,
+      );
+      markers.add(
+        NewlineMarker(
+          offset: offset,
+          isBlankLine: isBlankLine,
+          lineHeight: lineHeight,
+        ),
+      );
+      lineStart = i + 1;
+    }
+
+    painter.dispose();
+    return markers;
+  }
+
+  @override
+  State<VisibleNewlinesField> createState() => _VisibleNewlinesFieldState();
+}
+
+class _VisibleNewlinesFieldState extends State<VisibleNewlinesField> {
+  static const double _markerGutter = 18.0;
+  static const double _cursorWidth = 2.0;
+  static const double _caretMargin = _cursorWidth + 1.0;
+
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_handleFocusChange)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveStyle = (theme.textTheme.bodyLarge ?? const TextStyle())
+        .merge(widget.style);
+    final strutStyle = StrutStyle.fromTextStyle(effectiveStyle);
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final repaint = Listenable.merge([widget.controller, _focusNode]);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        if (!_focusNode.hasFocus) _focusNode.requestFocus();
+      },
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: widget.controller,
+        builder: (context, value, _) {
+          return InputDecorator(
+            isFocused: _focusNode.hasFocus,
+            isEmpty: value.text.isEmpty,
+            decoration: InputDecoration(
+              labelText: widget.labelText,
+              helper: widget.helper,
+              alignLabelWithHint: true,
+            ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: _markerGutter),
+                  child: TextFormField(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    maxLines: null,
+                    minLines: widget.minLines,
+                    cursorWidth: _cursorWidth,
+                    onChanged: widget.onChanged,
+                    style: effectiveStyle,
+                    strutStyle: strutStyle,
+                    textDirection: textDirection,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      hintText: _focusNode.hasFocus ? widget.hintText : null,
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _NewlineMarkersPainter(
+                        controller: widget.controller,
+                        repaint: repaint,
+                        style: effectiveStyle,
+                        strutStyle: strutStyle,
+                        textDirection: textDirection,
+                        textScaler: textScaler,
+                        locale: locale,
+                        markerGutter: _markerGutter,
+                        caretMargin: _caretMargin,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NewlineMarkersPainter extends CustomPainter {
+  final TextEditingController controller;
+  final TextStyle style;
+  final StrutStyle strutStyle;
+  final TextDirection textDirection;
+  final TextScaler textScaler;
+  final Locale? locale;
+  final double markerGutter;
+  final double caretMargin;
+
+  const _NewlineMarkersPainter({
+    required this.controller,
+    required Listenable repaint,
+    required this.style,
+    required this.strutStyle,
+    required this.textDirection,
+    required this.textScaler,
+    required this.locale,
+    required this.markerGutter,
+    required this.caretMargin,
+  }) : super(repaint: repaint);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final text = controller.text;
+    final maxTextWidth = (size.width - markerGutter - caretMargin).clamp(
+      0.0,
+      double.infinity,
+    );
+    final markers = VisibleNewlinesField.computeNewlineMarkers(
+      text: text,
+      style: style,
+      strutStyle: strutStyle,
+      textDirection: textDirection,
+      textScaler: textScaler,
+      locale: locale,
+      maxTextWidth: maxTextWidth,
+    );
+    if (markers.isEmpty) return;
+
+    final lineColor = AppColors.textSecondary.withValues(alpha: 0.78);
+    final blankColor = AppColors.primaryGold.withValues(alpha: 0.85);
+    final blankBgPaint = Paint()
+      ..color = AppColors.primaryGold.withValues(alpha: 0.08);
+    final blankLabelStyle = TextStyle(
+      fontSize: 11,
+      fontStyle: FontStyle.italic,
+      color: AppColors.primaryGold.withValues(alpha: 0.55),
+    );
+
+    for (final marker in markers) {
+      if (marker.isBlankLine) {
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            0,
+            marker.offset.dy + 2,
+            size.width,
+            (marker.lineHeight - 4).clamp(4.0, double.infinity),
+          ),
+          const Radius.circular(4),
+        );
+        canvas.drawRRect(rect, blankBgPaint);
+        _drawReturnArrow(
+          canvas,
+          Offset(6, marker.offset.dy),
+          marker.lineHeight,
+          blankColor,
+        );
+        final labelPainter = TextPainter(
+          text: TextSpan(text: 'новый абзац', style: blankLabelStyle),
+          textDirection: textDirection,
+          textScaler: textScaler,
+          locale: locale,
+        )..layout(maxWidth: (size.width - 24).clamp(0.0, double.infinity));
+        final labelY =
+            marker.offset.dy + (marker.lineHeight - labelPainter.height) / 2;
+        labelPainter
+          ..paint(canvas, Offset(20, labelY))
+          ..dispose();
+      } else {
+        _drawReturnArrow(
+          canvas,
+          Offset(marker.offset.dx + 4, marker.offset.dy),
+          marker.lineHeight,
+          lineColor,
+        );
+      }
+    }
+  }
+
+  void _drawReturnArrow(
+    Canvas canvas,
+    Offset origin,
+    double lineHeight,
+    Color color,
+  ) {
+    final cy = origin.dy + lineHeight * 0.52;
+    final left = origin.dx;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.35
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final stem = Path()
+      ..moveTo(left + 8.5, cy - 3.5)
+      ..lineTo(left + 8.5, cy + 1.0)
+      ..lineTo(left + 1.5, cy + 1.0);
+    canvas.drawPath(stem, paint);
+
+    final head = Path()
+      ..moveTo(left + 4.0, cy - 1.5)
+      ..lineTo(left + 1.5, cy + 1.0)
+      ..lineTo(left + 4.0, cy + 3.5);
+    canvas.drawPath(head, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NewlineMarkersPainter oldDelegate) {
+    return oldDelegate.controller != controller ||
+        oldDelegate.style != style ||
+        oldDelegate.strutStyle != strutStyle ||
+        oldDelegate.textDirection != textDirection ||
+        oldDelegate.textScaler != textScaler ||
+        oldDelegate.locale != locale ||
+        oldDelegate.markerGutter != markerGutter ||
+        oldDelegate.caretMargin != caretMargin;
   }
 }
