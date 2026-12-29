@@ -37,9 +37,7 @@ class _SmoothPageTransition extends StatefulWidget {
 }
 
 class _SmoothPageTransitionState extends State<_SmoothPageTransition> {
-  late CurvedAnimation _primary;
   late CurvedAnimation _primaryFade;
-  late CurvedAnimation _secondary;
 
   @override
   void initState() {
@@ -48,33 +46,21 @@ class _SmoothPageTransitionState extends State<_SmoothPageTransition> {
   }
 
   void _initCurves() {
-    _primary = CurvedAnimation(
-      parent: widget.animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
     _primaryFade = CurvedAnimation(
-      parent: _primary,
-      curve: const Interval(0.0, 0.85, curve: Curves.easeOut),
-    );
-    _secondary = CurvedAnimation(
-      parent: widget.secondaryAnimation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      parent: widget.animation,
+      curve: Curves.easeOut,
+      reverseCurve: Curves.easeIn,
     );
   }
 
   void _disposeCurves() {
     _primaryFade.dispose();
-    _primary.dispose();
-    _secondary.dispose();
   }
 
   @override
   void didUpdateWidget(covariant _SmoothPageTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animation != widget.animation ||
-        oldWidget.secondaryAnimation != widget.secondaryAnimation) {
+    if (oldWidget.animation != widget.animation) {
       _disposeCurves();
       _initCurves();
     }
@@ -88,32 +74,37 @@ class _SmoothPageTransitionState extends State<_SmoothPageTransition> {
 
   @override
   Widget build(BuildContext context) {
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-0.035, 0.0),
-      ).animate(_secondary),
-      child: FadeTransition(
-        opacity: Tween<double>(begin: 1.0, end: 0.92).animate(_secondary),
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.06, 0.0),
-            end: Offset.zero,
-          ).animate(_primary),
-          child: FadeTransition(opacity: _primaryFade, child: widget.child),
-        ),
-      ),
-    );
+    return FadeTransition(opacity: _primaryFade, child: widget.child);
   }
 }
 
 abstract final class AppTheme {
   static const AnimationStyle sheetAnimationStyle = AnimationStyle(
-    duration: Duration(milliseconds: 260),
-    reverseDuration: Duration(milliseconds: 190),
+    duration: Duration(milliseconds: 160),
+    reverseDuration: Duration(milliseconds: 120),
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeInCubic,
   );
+
+  /// Fast, zero-sway route for jumping between cards, rule articles, and the
+  /// card editor without sluggishness or horizontal parallax motion.
+  static Route<T> fastRoute<T>(Widget page, {RouteSettings? settings}) {
+    return PageRouteBuilder<T>(
+      settings: settings,
+      transitionDuration: const Duration(milliseconds: 110),
+      reverseTransitionDuration: const Duration(milliseconds: 90),
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) {
+        final curve = animation.status == AnimationStatus.reverse
+            ? Curves.easeIn
+            : Curves.easeOut;
+        return FadeTransition(
+          opacity: animation.drive(CurveTween(curve: curve)),
+          child: child,
+        );
+      },
+    );
+  }
 
   static ThemeData get darkTheme {
     final base = ThemeData.dark(useMaterial3: true);

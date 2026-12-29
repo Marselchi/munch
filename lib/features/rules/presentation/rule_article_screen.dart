@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/theme/app_theme.dart';
 
 import '../domain/rules_entities.dart';
 import 'entity_detail_screen.dart';
@@ -158,9 +159,8 @@ class RuleArticleScreen extends StatelessWidget {
                   ),
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            EntityDetailScreen(entity: linkedEntity!),
+                      AppTheme.fastRoute(
+                        EntityDetailScreen(entity: linkedEntity!),
                       ),
                     );
                   },

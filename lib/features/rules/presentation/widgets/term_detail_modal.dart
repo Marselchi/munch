@@ -205,14 +205,12 @@ class TermDetailModal extends StatelessWidget {
                   Navigator.of(context).pop(); // Close sheet first
                   if (entity != null) {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => EntityDetailScreen(entity: entity),
-                      ),
+                      AppTheme.fastRoute(EntityDetailScreen(entity: entity)),
                     );
                   } else if (block != null) {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => RuleArticleScreen(
+                      AppTheme.fastRoute(
+                        RuleArticleScreen(
                           title: block.title,
                           content: block.text,
                           badge: term.originPack,

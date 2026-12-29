@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../application/glossary_service.dart';
 import '../../application/rules_controller.dart';
 import '../../domain/rules_entities.dart';
@@ -54,9 +55,8 @@ class _InteractiveRuleTextState extends ConsumerState<InteractiveRuleText> {
       }
     }
     if (target != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => EntityDetailScreen(entity: target!)),
-      );
+      Navigator.of(context)
+          .push(AppTheme.fastRoute(EntityDetailScreen(entity: target)));
     }
   }
 

@@ -216,13 +216,68 @@ void main() {
     });
   });
 
-  group('CardOcrResult cleanup', () {
-    test('splits short first line as title and normalizes whitespace', () {
+  group('CardOcrResult and CardOcrSuggestions', () {
+    test('fromRawText preserves OCR line breaks faithfully', () {
       final res = CardOcrResult.fromRawText(
         '  Вор (Thief)  \r\n\r\n  Кража:   сбрось   карту  \n  и брось кубик. ',
       );
       expect(res.suggestedTitle, 'Вор (Thief)');
       expect(res.suggestedBody, 'Кража: сбрось карту\nи брось кубик.');
+    });
+
+    test('suggest reflows wrapped Exotic OCR lines into 2 distinct ability sections', () {
+      final suggestion = CardOcrSuggestions.suggest('''
+Хищение Силы: ты можешь в
+бою сбросить одного монстра с
+руки, чтобы применить его
+уровень вместо твоего. Улучшать
+этого монстра нельзя.
+Загадочная Слабость: когда ты
+встречаешь монстра, имя
+которого начинается с той же
+буквы, что и текущий день
+недели, ты подвергаешься
+
+штрафу -6.
+''');
+      expect(suggestion.sections.length, 2);
+      expect(suggestion.sections[0].heading, 'Хищение Силы');
+      expect(
+        suggestion.sections[0].text,
+        'ты можешь в бою сбросить одного монстра с руки, чтобы применить его уровень вместо твоего. Улучшать этого монстра нельзя.',
+      );
+      expect(suggestion.sections[1].heading, 'Загадочная Слабость');
+      expect(
+        suggestion.sections[1].text,
+        'когда ты встречаешь монстра, имя которого начинается с той же буквы, что и текущий день недели, ты подвергаешься штрафу -6.',
+      );
+      expect(suggestion.reflowedText, contains('\n\n'));
+    });
+
+    test('suggest reflows Mystic OCR ignoring spurious blank line before lowercase wrap', () {
+      final suggestion = CardOcrSuggestions.suggest('''
+Управление Реальностью:
+можешь сбросить две карты и
+перебросить любой сделанный
+тобой бросок кубика. Результат
+
+первого броска не считается.
+
+Зачарованная Душа: когда тебя
+убивают, ты можешь выбрать
+потерю уровня вместо смерти.
+''');
+      expect(suggestion.sections.length, 2);
+      expect(suggestion.sections[0].heading, 'Управление Реальностью');
+      expect(
+        suggestion.sections[0].text,
+        'можешь сбросить две карты и перебросить любой сделанный тобой бросок кубика. Результат первого броска не считается.',
+      );
+      expect(suggestion.sections[1].heading, 'Зачарованная Душа');
+      expect(
+        suggestion.sections[1].text,
+        'когда тебя убивают, ты можешь выбрать потерю уровня вместо смерти.',
+      );
     });
   });
 
@@ -398,6 +453,72 @@ void main() {
         expect(
           fakeNotifier.lastSaved!.ruleSections.single.text,
           contains('[[Проклятие|term_curse]]'),
+        );
+      },
+    );
+
+    testWidgets(
+      'line-break inspector shows raw breaks, merges lines, adds paragraphs, and applies suggestion',
+      (tester) async {
+        tester.view.physicalSize = const Size(420, 960);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        const rawLines =
+            'Хищение Силы: сбрось\nмонстра.\nЗагадочная Слабость: штраф -6.';
+        const seed = RulesBundle(
+          schemaVersion: 1,
+          contentId: 'super',
+          contentVersion: '1.0.0',
+          sets: [RuleSet(id: 'super', title: 'Супер')],
+          entities: [
+            RuleEntity(
+              id: 'spinoff.super.exotic',
+              kind: 'class',
+              title: 'Экзот',
+              setId: 'super',
+              ruleSections: [RuleSection(text: rawLines)],
+            ),
+          ],
+        );
+
+        final fakeNotifier = _FakeRulesNotifier([seed]);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [rulesProvider.overrideWith(() => fakeNotifier)],
+            child: const MaterialApp(
+              home: CardEditorScreen(
+                initialEntity: RuleEntity(
+                  id: 'spinoff.super.exotic',
+                  kind: 'class',
+                  title: 'Экзот',
+                  setId: 'super',
+                  ruleSections: [RuleSection(text: rawLines)],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Строки (3)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Разбивка строк (3):'), findsOneWidget);
+        expect(find.text('Предложить склейку'), findsOneWidget);
+        expect(find.text('По разделам (2)'), findsOneWidget);
+
+        // Opt into smart reflow suggestion
+        await tester.ensureVisible(find.text('Предложить склейку'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Предложить склейку'));
+        await tester.pumpAndSettle();
+        expect(find.text('пустая строка (новый абзац)'), findsOneWidget);
+
+        await tester.tap(find.text('Сохранить'));
+        await tester.pumpAndSettle();
+        expect(
+          fakeNotifier.lastSaved!.ruleSections.single.text,
+          'Хищение Силы: сбрось монстра.\n\nЗагадочная Слабость: штраф -6.',
         );
       },
     );

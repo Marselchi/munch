@@ -378,10 +378,10 @@ class _AnchoredMenuRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 220);
+  Duration get transitionDuration => const Duration(milliseconds: 160);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 150);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 120);
 
   @override
   bool get barrierDismissible => true;

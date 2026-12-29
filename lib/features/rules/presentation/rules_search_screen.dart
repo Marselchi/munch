@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/theme/app_theme.dart';
 import 'package:munchkin_companion/core/utils/debouncer.dart';
 import 'package:munchkin_companion/core/widgets/empty_state.dart';
 
@@ -286,9 +287,8 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
             icon: const Icon(Icons.add_card_outlined, size: 22),
             tooltip: 'Добавить карту (в т.ч. Манчкин 2.0 / OCR)',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CardEditorScreen()),
-              );
+              Navigator.of(context)
+                  .push(AppTheme.fastRoute(const CardEditorScreen()));
             },
           ),
           IconButton(
@@ -308,9 +308,8 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
             icon: const Icon(Icons.settings),
             tooltip: 'Пакеты правил',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RulesSettingsScreen()),
-              );
+              Navigator.of(context)
+                  .push(AppTheme.fastRoute(const RulesSettingsScreen()));
             },
           ),
         ],
@@ -1044,8 +1043,8 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
     RuleEntity? linkedEntity,
   }) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => RuleArticleScreen(
+      AppTheme.fastRoute(
+        RuleArticleScreen(
           title: title,
           content: content,
           badge: badge,
@@ -1056,8 +1055,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
   }
 
   void _openDetail(RuleEntity entity) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => EntityDetailScreen(entity: entity)),
-    );
+    Navigator.of(context)
+        .push(AppTheme.fastRoute(EntityDetailScreen(entity: entity)));
   }
 }

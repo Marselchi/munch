@@ -6,28 +6,90 @@ import 'package:tesseract_ocr/tesseract_ocr.dart';
 
 import 'card_ocr_service.dart';
 
-/// 100% offline Russian + English card OCR powered by Tesseract4Android using
-/// bundled `assets/tessdata/rus.traineddata` and `eng.traineddata`.
-/// On desktop platforms where Tesseract native bindings are absent, throws a
-/// friendly [CardOcrException] so the editor stays usable manually.
+/// 100% offline Russian card OCR powered by Tesseract4Android using bundled
+/// `assets/tessdata/rus.traineddata` (and `eng.traineddata` for mixed cards).
+///
+/// Crucially, `tesseract_ocr` 0.6.0 passes raw files to Leptonica which ignores
+/// JPEG EXIF orientation — causing Android camera photos to be read upside-down
+/// or sideways! Before calling Tesseract, we invoke our native Android
+/// preprocessor (`com.munchkin.munchkin_companion/ocr_preprocess`) to bake EXIF
+/// rotation, apply user crop/rotation, normalize uneven lighting, and boost
+/// text contrast into a lossless PNG.
 class TesseractCardOcrService implements CardOcrService {
+  static const MethodChannel _preprocessChannel = MethodChannel(
+    'com.munchkin.munchkin_companion/ocr_preprocess',
+  );
+
   const TesseractCardOcrService();
 
+  /// Returns an EXIF-corrected preview image path on Android, or the original
+  /// [imagePath] on other platforms.
+  static Future<String> preparePreview(
+    String imagePath, {
+    int quarterTurns = 0,
+  }) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return imagePath;
+    }
+    try {
+      final out = await _preprocessChannel.invokeMethod<String>(
+        'prepareCardImage',
+        {
+          'path': imagePath,
+          'quarterTurns': quarterTurns,
+          'cropLeft': 0.0,
+          'cropTop': 0.0,
+          'cropRight': 1.0,
+          'cropBottom': 1.0,
+          'enhance': false,
+        },
+      );
+      return out ?? imagePath;
+    } catch (_) {
+      return imagePath;
+    }
+  }
+
   @override
-  Future<CardOcrResult> scanImage(String imagePath) async {
+  Future<CardOcrResult> scanImage(
+    String imagePath, {
+    CardOcrOptions options = const CardOcrOptions(),
+  }) async {
     if (kIsWeb) {
       throw const CardOcrException(
         'Офлайн-сканирование OCR нацелено на Android. Введите текст вручную.',
       );
     }
 
+    var preparedPath = imagePath;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final out = await _preprocessChannel.invokeMethod<String>(
+          'prepareCardImage',
+          {
+            'path': imagePath,
+            'quarterTurns': options.quarterTurns,
+            'cropLeft': options.cropLeft,
+            'cropTop': options.cropTop,
+            'cropRight': options.cropRight,
+            'cropBottom': options.cropBottom,
+            'enhance': true,
+          },
+        );
+        if (out != null && out.isNotEmpty) {
+          preparedPath = out;
+        }
+      } catch (_) {
+        // Fall back to original file if preprocessor encounters an unexpected error.
+      }
+    }
+
     try {
       final text = await TesseractOcr.extractText(
-        imagePath,
+        preparedPath,
         config: OCRConfig(
-          language: 'rus+eng',
+          language: options.tesseractLanguage,
           engine: OCREngine.tesseract,
-          options: const {TesseractConfig.preserveInterwordSpaces: '1'},
         ),
       );
       return CardOcrResult.fromRawText(text);

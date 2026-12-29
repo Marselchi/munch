@@ -340,9 +340,8 @@ class TraitTooltipChip extends ConsumerWidget {
                           onPressed: () {
                             Navigator.of(ctx).pop();
                             Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    EntityDetailScreen(entity: foundEntity!),
+                              AppTheme.fastRoute(
+                                EntityDetailScreen(entity: foundEntity!),
                               ),
                             );
                           },

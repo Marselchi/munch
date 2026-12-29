@@ -822,9 +822,15 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 199, end: 207, termId: 'term_treasure'),
       StaticSpan(start: 217, end: 224, termId: 'term_monster'),
     ],
+    "Когда тебя убивают, ты можешь выбрать потерю уровня вместо смерти.": [
+      StaticSpan(start: 45, end: 51, termId: 'term_level'),
+    ],
     "Когда ты «Ищешь неприятности» (сражаешься с монстром с руки в свой ход), можешь сбросить до 3 карт из руки: каждая сброшенная карта дает бонус +2 против этого монстра.": [
       StaticSpan(start: 44, end: 52, termId: 'term_monster'),
       StaticSpan(start: 159, end: 166, termId: 'term_monster'),
+    ],
+    "Когда ты встречаешь монстра, имя которого начинается с той же буквы, что и текущий день недели, ты подвергаешься штрафу −6.": [
+      StaticSpan(start: 20, end: 27, termId: 'term_monster'),
     ],
     "Когда ты побеждаешь в бою В СВОЙ ХОД, возьми на 1 Сокровище больше положенного, посмотри все полученные Сокровища и немедленно сбрось одно по выбору.": [
       StaticSpan(start: 22, end: 25, termId: 'term_combat'),
@@ -893,9 +899,6 @@ abstract final class StaticGlossarySpans {
     "Можешь иметь 1 дополнительный Корабль (на 8+ уровне — 2 дополнительных).": [
       StaticSpan(start: 30, end: 37, termId: 'term_ship'),
       StaticSpan(start: 45, end: 51, termId: 'term_level'),
-    ],
-    "Можешь потерять уровень вместо смерти.": [
-      StaticSpan(start: 16, end: 23, termId: 'term_level'),
     ],
     "Наёмник (в разных изданиях: Соратник, Миньон, Приспешник, Союзник) — карта спутника. Обычный наёмник позволяет нести и использовать 1 дополнительную шмотку любого типа (даже если у тебя кончились слоты рук или больших шмоток). В бою ты можешь сбросить наёмника, чтобы гарантированно автоматически смыться от всех монстров без броска кубика!": [
       StaticSpan(start: 0, end: 7, termId: 'term_hireling'),
@@ -1261,11 +1264,6 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 47, end: 53, termId: 'term_item'),
       StaticSpan(start: 58, end: 61, termId: 'term_combat'),
     ],
-    "Сбрось монстра с руки, чтобы использовать его Уровень вместо своего в текущем бою.": [
-      StaticSpan(start: 7, end: 14, termId: 'term_monster'),
-      StaticSpan(start: 46, end: 53, termId: 'term_level'),
-      StaticSpan(start: 78, end: 81, termId: 'term_combat'),
-    ],
     "Сбрось шмотку и карту с руки, чтобы взять сокровище в закрытую.": [
       StaticSpan(start: 7, end: 13, termId: 'term_item'),
       StaticSpan(start: 42, end: 51, termId: 'term_treasure'),
@@ -1348,6 +1346,12 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 31, end: 37, termId: 'term_level'),
       StaticSpan(start: 48, end: 55, termId: 'term_monster'),
       StaticSpan(start: 68, end: 75, termId: 'term_steed'),
+    ],
+    "Ты можешь в бою сбросить одного монстра с руки, чтобы применить его уровень вместо твоего. Улучшать этого монстра нельзя.": [
+      StaticSpan(start: 12, end: 15, termId: 'term_combat'),
+      StaticSpan(start: 32, end: 39, termId: 'term_monster'),
+      StaticSpan(start: 68, end: 75, termId: 'term_level'),
+      StaticSpan(start: 106, end: 113, termId: 'term_monster'),
     ],
     "Ты можешь вмешиваться в бой, в котором ты не основной участник и не помощник: сбрось карту и дай −2 игроку либо монстру. Разрешено выпустить до двух таких стрел в ход (до −4 суммарно).": [
       StaticSpan(start: 24, end: 27, termId: 'term_combat'),
@@ -1473,9 +1477,6 @@ abstract final class StaticGlossarySpans {
     ],
     "Штраф к смывке равен −1 за каждую сброшенную карту (до −3), а не фиксированный −1.": [
       StaticSpan(start: 8, end: 14, termId: 'term_runaway'),
-    ],
-    "−6 против монстра, чьё название начинается с той же буквы, что и текущий день недели.": [
-      StaticSpan(start: 10, end: 17, termId: 'term_monster'),
     ],
   };
 }

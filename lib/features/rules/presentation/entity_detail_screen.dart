@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/theme/app_theme.dart';
 
 import '../application/rules_controller.dart';
 import '../domain/rules_category.dart';
@@ -62,9 +63,7 @@ class EntityDetailScreen extends ConsumerWidget {
             tooltip: 'Редактировать / сканировать карту',
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => CardEditorScreen(initialEntity: liveEntity),
-                ),
+                AppTheme.fastRoute(CardEditorScreen(initialEntity: liveEntity)),
               );
             },
           ),
