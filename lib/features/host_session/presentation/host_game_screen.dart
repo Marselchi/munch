@@ -1,10 +1,12 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/widgets/anchored_menu.dart';
 import 'package:munchkin_companion/core/widgets/latest_change_banner.dart';
 import 'package:munchkin_companion/core/widgets/traits_picker_sheet.dart';
 import 'package:munchkin_companion/features/host_session/application/host_session_controller.dart';
@@ -16,6 +18,7 @@ import 'package:munchkin_companion/features/rules/application/rules_controller.d
 import 'package:munchkin_companion/features/rules/presentation/rules_search_screen.dart';
 import 'package:munchkin_companion/sync/protocol/models.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
 import 'widgets/host_player_card.dart';
 import 'widgets/pending_requests_card.dart';
 
@@ -66,9 +69,9 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
             onPressed: () {
               final name = controller.text.trim();
               Navigator.of(ctx).pop();
-              ref.read(hostSessionProvider.notifier).addLocalPlayer(
-                    name.isEmpty ? 'Игрок' : name,
-                  );
+              ref
+                  .read(hostSessionProvider.notifier)
+                  .addLocalPlayer(name.isEmpty ? 'Игрок' : name);
             },
             child: const Text('Добавить'),
           ),
@@ -135,7 +138,9 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
       allEntities: allEntities,
       initialSelected: player.traitIds,
       onSave: (newTraits) {
-        ref.read(hostSessionProvider.notifier).updateTraits(playerId, newTraits);
+        ref
+            .read(hostSessionProvider.notifier)
+            .updateTraits(playerId, newTraits);
       },
     );
   }
@@ -185,10 +190,17 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(ctx).pop(),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+                      constraints: const BoxConstraints.tightFor(
+                        width: 36,
+                        height: 36,
+                      ),
                     ),
                   ],
                 ),
@@ -211,7 +223,10 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
                 const SizedBox(height: 14),
                 Text(
                   'Порт: $port • IP: ${ips.join(", ")}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -221,7 +236,9 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: qrString));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Код стола скопирован в буфер обмена')),
+                      const SnackBar(
+                        content: Text('Код стола скопирован в буфер обмена'),
+                      ),
                     );
                   },
                 ),
@@ -281,9 +298,7 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
 
     final hostState = ref.watch(hostSessionProvider);
     if (hostState == null) {
-      return const Scaffold(
-        body: Center(child: Text('Сессия завершена.')),
-      );
+      return const Scaffold(body: Center(child: Text('Сессия завершена.')));
     }
 
     final engine = hostState.engine;
@@ -294,33 +309,37 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
 
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: PopupMenuButton<String>(
+      floatingActionButton: AnchoredMenuButton<String>(
         tooltip: 'Меню управления',
-        offset: const Offset(0, -290),
-        color: const Color(0xFF1E2127),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.darkCardBorder),
+        preferAbove: true,
+        preferAlignEnd: true,
+        gap: 10,
+        backgroundColor: const Color(0xFF262932),
+        elevation: 4,
+        shadowColor: Colors.black.withValues(alpha: 0.45),
+        customBorder: const CircleBorder(
+          side: BorderSide(color: Color(0xFF434856), width: 1.2),
         ),
-        child: Container(
+        openBorder: CircleBorder(
+          side: BorderSide(
+            color: AppColors.primaryGold.withValues(alpha: 0.7),
+            width: 1.4,
+          ),
+        ),
+        childBuilder: (context, isOpen) => SizedBox(
           width: 52,
           height: 52,
-          decoration: BoxDecoration(
-            color: const Color(0xFF262932),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFF434856), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+          child: Center(
+            child: AnimatedRotation(
+              turns: isOpen ? 0.25 : 0.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: Icon(
+                Icons.more_horiz,
+                size: 26,
+                color: isOpen ? AppColors.primaryGold : AppColors.textPrimary,
               ),
-            ],
-          ),
-          child: const Icon(
-            Icons.more_horiz,
-            size: 26,
-            color: AppColors.textPrimary,
+            ),
           ),
         ),
         onSelected: (val) {
@@ -358,152 +377,123 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
           }
         },
         itemBuilder: (ctx) => [
-          PopupMenuItem(
+          AnchoredMenuItem(
             value: 'undo',
             enabled: isUndoAvailable,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.undo,
-                  size: 18,
-                  color: isUndoAvailable ? AppColors.textPrimary : AppColors.textMuted,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  'Отменить изменение',
-                  style: TextStyle(
-                    color: isUndoAvailable ? AppColors.textPrimary : AppColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
+            icon: Icons.undo,
+            label: 'Отменить изменение',
           ),
-          const PopupMenuItem(
+          const AnchoredMenuItem(
             value: 'add_player',
-            child: Row(
-              children: [
-                Icon(Icons.person_add, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('Добавить игрока', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.person_add,
+            label: 'Добавить игрока',
           ),
-          const PopupMenuItem(
+          const AnchoredMenuItem(
             value: 'qr',
-            child: Row(
-              children: [
-                Icon(Icons.qr_code, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('QR-код / Код стола', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.qr_code,
+            label: 'QR-код / Код стола',
           ),
-          const PopupMenuItem(
+          const AnchoredMenuItem(
             value: 'rules',
-            child: Row(
-              children: [
-                Icon(Icons.menu_book, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('Справочник правил', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.menu_book,
+            label: 'Справочник правил',
           ),
-          const PopupMenuItem(
+          const AnchoredMenuItem(
             value: 'history',
-            child: Row(
-              children: [
-                Icon(Icons.history, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('История изменений', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.history,
+            label: 'История изменений',
           ),
-          const PopupMenuDivider(),
-          const PopupMenuItem(
+          const AnchoredMenuDivider(),
+          const AnchoredMenuItem(
             value: 'end',
-            child: Row(
-              children: [
-                Icon(Icons.exit_to_app, size: 18, color: AppColors.accentCrimson),
-                SizedBox(width: 12),
-                Text('Завершить стол', style: TextStyle(color: AppColors.accentCrimson)),
-              ],
-            ),
+            icon: Icons.exit_to_app,
+            label: 'Завершить стол',
+            color: AppColors.accentCrimson,
           ),
         ],
       ),
       body: SafeArea(
         child: Column(
-        children: [
-          // Latest Change Banner
-          LatestChangeBanner(
-            latestChange: latestChange,
-            targetPlayerName: latestChange != null
-                ? engine.getPlayer(latestChange.targetPlayerId)?.name
-                : null,
-            onTap: _openHistory,
-          ),
-          // Pending Requests Queue
-          PendingRequestsCard(
-            requests: pendingRequests,
-            getPlayerName: (id) => engine.getPlayer(id)?.name ?? 'Игрок',
-            onApprove: (id) =>
-                ref.read(hostSessionProvider.notifier).approveRequest(id),
-            onDeny: (id) =>
-                ref.read(hostSessionProvider.notifier).denyRequest(id),
-          ),
-          // Player Cards Grid / List
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.only(bottom: 24, top: 4),
-              itemCount: playerIds.length,
-              itemBuilder: (context, idx) {
-                final playerId = playerIds[idx];
-                final player = engine.getPlayer(playerId);
-                if (player == null) return const SizedBox.shrink();
-
-                final isHost = player.id == engine.hostPlayerId;
-                final clientConn = engine.registry.get(player.id);
-                final isDisconnected = !isHost && (clientConn == null || !clientConn.isConnected);
-
-                return HostPlayerCard(
-                  key: ValueKey(player.id),
-                  player: player,
-                  isHostPlayer: isHost,
-                  isDisconnected: isDisconnected,
-                  maxLevel: engine.settings.maxLevel,
-                  onApplyLevelChange: ({delta, setValue, required reason}) {
-                    ref.read(hostSessionProvider.notifier).applyLevelChange(
-                          targetPlayerId: player.id,
-                          initiator: const HostInitiated(),
-                          delta: delta,
-                          setValue: setValue,
-                          reason: reason,
-                        );
-                  },
-                  onUpdateGear: (newGear) {
-                    ref
-                        .read(hostSessionProvider.notifier)
-                        .updateGearPower(player.id, newGear);
-                  },
-                  onEditTraits: () => _showTraitsPicker(player.id),
-                  onTransferHost: !isHost && !isDisconnected
-                      ? () => _confirmTransferHost(player.id, player.name)
-                      : null,
-                  onNominateDeputy: !isHost
-                      ? () => _nominateDeputy(player.id, player.name)
-                      : null,
-                  onKickPlayer: !isHost
-                      ? () => ref
-                          .read(hostSessionProvider.notifier)
-                          .kickPlayer(player.id)
-                      : null,
-                );
-              },
+          children: [
+            // Latest Change Banner
+            LatestChangeBanner(
+              latestChange: latestChange,
+              targetPlayerName: latestChange != null
+                  ? engine.getPlayer(latestChange.targetPlayerId)?.name
+                  : null,
+              onTap: _openHistory,
             ),
-          ),
-        ],
+            // Pending Requests Queue
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: PendingRequestsCard(
+                requests: pendingRequests,
+                getPlayerName: (id) => engine.getPlayer(id)?.name ?? 'Игрок',
+                onApprove: (id) =>
+                    ref.read(hostSessionProvider.notifier).approveRequest(id),
+                onDeny: (id) =>
+                    ref.read(hostSessionProvider.notifier).denyRequest(id),
+              ),
+            ),
+            // Player Cards Grid / List
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
+                itemCount: playerIds.length,
+                itemBuilder: (context, idx) {
+                  final playerId = playerIds[idx];
+                  final player = engine.getPlayer(playerId);
+                  if (player == null) return const SizedBox.shrink();
+
+                  final isHost = player.id == engine.hostPlayerId;
+                  final clientConn = engine.registry.get(player.id);
+                  final isDisconnected =
+                      !isHost &&
+                      (clientConn == null || !clientConn.isConnected);
+
+                  return HostPlayerCard(
+                    key: ValueKey(player.id),
+                    player: player,
+                    isHostPlayer: isHost,
+                    isDisconnected: isDisconnected,
+                    maxLevel: engine.settings.maxLevel,
+                    onApplyLevelChange: ({delta, setValue, required reason}) {
+                      ref
+                          .read(hostSessionProvider.notifier)
+                          .applyLevelChange(
+                            targetPlayerId: player.id,
+                            initiator: const HostInitiated(),
+                            delta: delta,
+                            setValue: setValue,
+                            reason: reason,
+                          );
+                    },
+                    onUpdateGear: (newGear) {
+                      ref
+                          .read(hostSessionProvider.notifier)
+                          .updateGearPower(player.id, newGear);
+                    },
+                    onEditTraits: () => _showTraitsPicker(player.id),
+                    onTransferHost: !isHost && !isDisconnected
+                        ? () => _confirmTransferHost(player.id, player.name)
+                        : null,
+                    onNominateDeputy: !isHost
+                        ? () => _nominateDeputy(player.id, player.name)
+                        : null,
+                    onKickPlayer: !isHost
+                        ? () => ref
+                              .read(hostSessionProvider.notifier)
+                              .kickPlayer(player.id)
+                        : null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

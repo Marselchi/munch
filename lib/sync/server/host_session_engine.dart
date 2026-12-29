@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../common/event_log.dart';
 import '../node/host_role.dart';
@@ -41,8 +42,8 @@ class HostSessionEngine {
   }
 
   HostSessionEngine.fromNode(this.node, this.hostRole)
-      : hostPlayerName = node.getPlayer(node.hostPlayerId)?.name ?? 'Ведущий',
-        sessionName = node.sessionName {
+    : hostPlayerName = node.getPlayer(node.hostPlayerId)?.name ?? 'Ведущий',
+      sessionName = node.sessionName {
     node.onSnapshotChanged = (snap) => onSnapshotChanged?.call(snap);
     node.onStateUpdated = () => onStateUpdated?.call();
   }
@@ -93,10 +94,7 @@ class HostSessionEngine {
   }
 
   void _resumeFrom(SessionSnapshot snapshot) {
-    node = SessionNode(
-      initialSnapshot: snapshot,
-      initialHostRole: hostRole,
-    );
+    node = SessionNode(initialSnapshot: snapshot, initialHostRole: hostRole);
   }
 
   // --- Delegation Getters ---
@@ -146,6 +144,18 @@ class HostSessionEngine {
 
   void updateMaxLevel(int newMaxLevel) {
     hostRole.updateMaxLevel(newMaxLevel);
+  }
+
+  void updateRulesOverrides({
+    required String hash,
+    required Map<String, dynamic> overrides,
+    bool broadcast = true,
+  }) {
+    hostRole.updateRulesOverrides(
+      hash: hash,
+      overrides: overrides,
+      broadcast: broadcast,
+    );
   }
 
   void handleLevelRequest(String playerId, LevelRequest request) {

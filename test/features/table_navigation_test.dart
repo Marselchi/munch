@@ -87,8 +87,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: const Scaffold(body: Text('Initial Root')),
+        const ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(body: Text('Initial Root')),
+          ),
         ),
       );
 

@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../persistence/settings_store.dart';
@@ -111,7 +113,8 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
 
   void _validate() {
     final text = _nameController.text.trim();
-    final valid = text.length >= AppConstants.minNameLength &&
+    final valid =
+        text.length >= AppConstants.minNameLength &&
         text.length <= AppConstants.maxNameLength;
     if (_isValid != valid) {
       setState(() => _isValid = valid);
@@ -135,9 +138,7 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Выбор персонажа'),
-      ),
+      appBar: AppBar(title: const Text('Выбор персонажа')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         child: Column(
@@ -156,13 +157,18 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
               const SizedBox(height: 6),
               const Text(
                 'Вы можете занять уже созданного персонажа:',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               ..._claimableSeats.map((seat) {
+                void claim() {
+                  if (widget.onSeatClaimed != null) {
+                    widget.onSeatClaimed!(seat);
+                  } else {
+                    widget.onNameSubmitted(seat.name);
+                  }
+                }
+
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -172,23 +178,22 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
                     ),
                     title: Text(
                       seat.name,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       'Уровень ${seat.level} • Сила ${seat.gearPower + seat.level} '
                       '${seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
                     ),
-                    trailing: const ElevatedButton(
-                      onPressed: null,
-                      child: Text('Занять'),
+                    trailing: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(76, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      onPressed: claim,
+                      child: const Text('Занять'),
                     ),
-                    onTap: () {
-                      if (widget.onSeatClaimed != null) {
-                        widget.onSeatClaimed!(seat);
-                      } else {
-                        widget.onNameSubmitted(seat.name);
-                      }
-                    },
+                    onTap: claim,
                   ),
                 );
               }),
@@ -200,7 +205,10 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       'ИЛИ',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   Expanded(child: Divider()),
@@ -209,18 +217,23 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
               const SizedBox(height: 20),
             ],
 
-            if (_isLoadingSeats) ...[
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              ),
-            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: _isLoadingSeats
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
 
             const Text(
               'Создать нового манчкина',
@@ -233,10 +246,7 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
             const SizedBox(height: 8),
             const Text(
               'Имя будет отображаться всем игрокам за столом.',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             TextField(

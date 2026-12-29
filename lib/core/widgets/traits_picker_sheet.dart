@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../../features/rules/domain/rules_entities.dart';
 import '../../features/rules/domain/rules_category.dart';
 
@@ -29,9 +32,10 @@ class TraitsPickerSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       backgroundColor: AppColors.darkSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => TraitsPickerSheet(
         playerName: playerName,
@@ -138,7 +142,7 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
       case 'race':
         return 'Расы';
       case 'enhancer':
-        return 'Усилители рас';
+        return 'Усилители рас/классов';
       case 'faction':
         return 'Фракции';
       case 'mojo':
@@ -157,8 +161,6 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
         return 'Корабли';
       case 'hireling':
         return 'Наёмники';
-      case 'enhancer':
-        return 'Усилители';
       case 'madness':
         return 'Безумие';
       default:
@@ -172,13 +174,21 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
     final categories = _getAvailableCategories();
     final viewInsets = MediaQuery.of(context).viewInsets;
     final padding = MediaQuery.of(context).padding;
-    final bottomSafePadding = math.max(16.0, padding.bottom + 12.0);
+    final bottomSafePadding = viewInsets.bottom > 0
+        ? 10.0
+        : math.max(16.0, padding.bottom + 12.0);
+
+    final screenSize = MediaQuery.of(context).size;
+    final availableHeight = math.max(
+      240.0,
+      screenSize.height - padding.top - viewInsets.bottom,
+    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
       child: Container(
-        height: MediaQuery.of(context).size.height * 0.85,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+        height: math.min(screenSize.height * 0.85, availableHeight),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -211,99 +221,158 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
             const SizedBox(height: 8),
 
-            // Search Bar
-            TextField(
-              controller: _searchCtrl,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.primaryGold),
-                suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          setState(() {});
-                        },
-                      )
-                    : null,
-                hintText: 'Поиск (воин, эльф, вампир, мутант, моджо...)',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Concrete Category Filter Chips
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: categories.map((cat) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _buildCategoryChip(cat, _getKindTitle(cat)),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Selected traits chips preview (scrollable horizontally so it never shifts the list)
-            if (_selected.isNotEmpty) ...[
-              SizedBox(
-                height: 38,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _selected.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
-                  itemBuilder: (context, idx) {
-                    final t = _selected.elementAt(idx);
-                    return Chip(
-                      label: Text(t, style: const TextStyle(fontSize: 12)),
-                      backgroundColor: const Color(0xFF2C3038),
-                      deleteIcon: const Icon(Icons.close, size: 14),
-                      onDeleted: () {
-                        setState(() {
-                          _selected.remove(t);
-                        });
-                      },
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-
-            const Divider(color: AppColors.darkCardBorder, height: 1),
-
-            // List of items
+            // Scrollable search, filters, selected chips, and lazy list so small viewports
+            // with an open keyboard never overflow vertically.
             Expanded(
-              child: filtered.isEmpty
-                  ? Center(
-                      child: Text(
-                        _searchCtrl.text.isNotEmpty
-                            ? 'Ничего не найдено по запросу «${_searchCtrl.text}»'
-                            : 'Список характеристик пуст',
-                        style: const TextStyle(color: AppColors.textSecondary),
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Search Bar
+                        TextField(
+                          controller: _searchCtrl,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              size: 20,
+                              color: AppColors.primaryGold,
+                            ),
+                            suffixIcon: _searchCtrl.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear, size: 18),
+                                    onPressed: () {
+                                      _searchCtrl.clear();
+                                      setState(() {});
+                                    },
+                                  )
+                                : null,
+                            hintText:
+                                'Поиск (воин, эльф, вампир, мутант, моджо...)',
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Concrete Category Filter Chips
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: categories.map((cat) {
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: _buildCategoryChip(
+                                  cat,
+                                  _getKindTitle(cat),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Selected traits chips preview (scrollable horizontally so it never shifts the list)
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: _selected.isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: SizedBox(
+                                    height: 38,
+                                    child: ListView.separated(
+                                      scrollDirection: Axis.horizontal,
+                                      itemCount: _selected.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(width: 6),
+                                      itemBuilder: (context, idx) {
+                                        final t = _selected.elementAt(idx);
+                                        return Chip(
+                                          label: Text(
+                                            t,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                          backgroundColor: const Color(
+                                            0xFF2C3038,
+                                          ),
+                                          deleteIcon: const Icon(
+                                            Icons.close,
+                                            size: 14,
+                                          ),
+                                          onDeleted: () {
+                                            setState(() {
+                                              _selected.remove(t);
+                                            });
+                                          },
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                          materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+
+                        const Divider(
+                          color: AppColors.darkCardBorder,
+                          height: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (filtered.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          _searchCtrl.text.isNotEmpty
+                              ? 'Ничего не найдено по запросу «${_searchCtrl.text}»'
+                              : 'Список характеристик пуст',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ),
                     )
-                  : ListView.builder(
+                  else
+                    SliverList.builder(
                       itemCount: filtered.length,
                       itemBuilder: (ctx, i) {
                         final entity = filtered[i];
                         final isSelected = _selected.contains(entity.title);
 
-                        final hasEpic = entity.epic != null && entity.epic!.ruleSections.isNotEmpty;
+                        final hasEpic =
+                            entity.epic != null &&
+                            entity.epic!.ruleSections.isNotEmpty;
 
                         return CheckboxListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           title: Row(
                             children: [
                               Expanded(
@@ -311,24 +380,41 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
                                   entity.title,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                    color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                                    color: isSelected
+                                        ? AppColors.textPrimary
+                                        : AppColors.textSecondary,
                                   ),
                                 ),
                               ),
                               if (hasEpic) ...[
                                 const SizedBox(width: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.epicPurple.withOpacity(0.18),
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: AppColors.epicPurple.withOpacity(0.5)),
+                                    color: AppColors.epicPurple.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(
+                                      color: AppColors.epicPurple.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                    ),
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.auto_awesome, size: 10, color: AppColors.epicPurple),
+                                      Icon(
+                                        Icons.auto_awesome,
+                                        size: 10,
+                                        color: AppColors.epicPurple,
+                                      ),
                                       SizedBox(width: 3),
                                       Text(
                                         'ЭПИК',
@@ -346,7 +432,10 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
                           ),
                           subtitle: Text(
                             '${_getKindTitle(entity.kind)} • Набор: ${entity.setId}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                           value: isSelected,
                           activeColor: AppColors.primaryGold,
@@ -363,48 +452,68 @@ class _TraitsPickerSheetState extends State<TraitsPickerSheet> {
                         );
                       },
                     ),
+                ],
+              ),
             ),
 
             // Safe Bottom Action Bar: Save & Cancel never overlap phone interface
             Container(
               padding: EdgeInsets.only(top: 10, bottom: bottomSafePadding),
               decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.darkCardBorder, width: 1)),
+                border: Border(
+                  top: BorderSide(color: AppColors.darkCardBorder, width: 1),
+                ),
               ),
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   if (_selected.isNotEmpty)
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                      ),
                       onPressed: () {
                         setState(() {
                           _selected.clear();
                         });
                       },
                       child: const Text(
-                        'Сбросить всё',
-                        style: TextStyle(color: AppColors.accentCrimson, fontSize: 13),
+                        'Сбросить',
+                        style: TextStyle(
+                          color: AppColors.accentCrimson,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
-                  const Spacer(),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(96, 44),
+                      minimumSize: const Size(84, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Отмена'),
                   ),
-                  const SizedBox(width: 10),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryGold,
                       foregroundColor: Colors.black,
-                      minimumSize: const Size(110, 44),
+                      minimumSize: const Size(98, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                     ),
                     onPressed: () {
                       widget.onSave(_selected.toList());
                       Navigator.of(context).pop();
                     },
-                    child: const Text('Сохранить', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Сохранить',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),

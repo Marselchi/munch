@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/theme/app_theme.dart';
 import 'package:munchkin_companion/features/host_session/application/host_session_controller.dart';
 import 'package:munchkin_companion/features/host_session/presentation/host_game_screen.dart';
 import 'package:munchkin_companion/features/host_session/presentation/host_lobby_screen.dart';
@@ -25,14 +27,40 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
   SessionSnapshot? _resumableHostSnapshot;
   ReconnectSessionData? _resumablePlayerSession;
+  late final AnimationController _entranceController;
+  late final CurvedAnimation _entranceCurve;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+    _entranceCurve = CurvedAnimation(
+      parent: _entranceController,
+      curve: Curves.easeOutCubic,
+    );
+    _fadeAnimation = _entranceCurve;
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.03),
+      end: Offset.zero,
+    ).animate(_entranceCurve);
+    _entranceController.forward();
     _checkResumableSessions();
+  }
+
+  @override
+  void dispose() {
+    _entranceCurve.dispose();
+    _entranceController.dispose();
+    super.dispose();
   }
 
   @override
@@ -78,7 +106,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Navigator.of(ctx).pop();
 
               try {
-                await ref.read(hostSessionProvider.notifier).startSession(
+                await ref
+                    .read(hostSessionProvider.notifier)
+                    .startSession(
                       hostName: hostName.isEmpty ? 'Ведущий' : hostName,
                       sessionName: 'Манчкин',
                     );
@@ -111,7 +141,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _resumeHostSession(SessionSnapshot snapshot) async {
     try {
-      await ref.read(hostSessionProvider.notifier).startSession(
+      await ref
+          .read(hostSessionProvider.notifier)
+          .startSession(
             hostName: snapshot.players
                 .firstWhere(
                   (p) => p.id == snapshot.hostPlayerId,
@@ -145,16 +177,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _startJoinFlow() {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkCardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
               const Text(
                 'Подключение к столу',
                 textAlign: TextAlign.center,
@@ -166,6 +210,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
                 icon: const Icon(Icons.qr_code_scanner, size: 20),
                 label: const Text('Сканировать QR-код стола'),
                 onPressed: () {
@@ -175,6 +222,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
                 icon: const Icon(Icons.keyboard, size: 20),
                 label: const Text('Ввести адрес вручную'),
                 onPressed: () {
@@ -271,7 +321,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     try {
-      final connected = await ref.read(clientSessionProvider.notifier).joinSession(
+      final connected = await ref
+          .read(clientSessionProvider.notifier)
+          .joinSession(
             playerName: playerName,
             hostIps: hostIps,
             port: port,
@@ -284,14 +336,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Navigator.of(context).pop(); // Dismiss loading
 
         final clientState = ref.read(clientSessionProvider);
-        if (connected || clientState?.connectionStatus == SyncConnectionStatus.connected) {
+        if (connected ||
+            clientState?.connectionStatus == SyncConnectionStatus.connected) {
           Navigator.of(context).push(
             MaterialPageRoute(
               settings: const RouteSettings(name: '/table'),
               builder: (_) => const PlayerGameScreen(),
             ),
           );
-        } else if (clientState != null && clientState.claimableSeats.isNotEmpty) {
+        } else if (clientState != null &&
+            clientState.claimableSeats.isNotEmpty) {
           _showSeatTakeoverDialog(
             playerName: playerName,
             hostIps: hostIps,
@@ -308,7 +362,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Не удалось подключиться к столу. Проверьте адрес или повторите попытку.'),
+              content: Text(
+                'Не удалось подключиться к столу. Проверьте адрес или повторите попытку.',
+              ),
               backgroundColor: AppColors.accentCrimson,
             ),
           );
@@ -360,7 +416,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         seat.isLocal ? Icons.chair : Icons.person_off,
                         color: AppColors.primaryGold,
                       ),
-                      title: Text(seat.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(
+                        seat.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text(
                         'Ур. ${seat.level} • Сила ${seat.level + seat.gearPower} '
                         '${seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
@@ -396,14 +455,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Navigator.of(ctx).pop();
               SettingsStore.clearActiveReconnectSession();
               setState(() => _resumablePlayerSession = null);
-              _proceedToNameEntry(QrPayload(
-                marker: AppConstants.appMarker,
-                version: AppConstants.protocolVersion,
-                sessionId: '',
-                sessionName: 'Манчкин',
-                hostIps: hostIps,
-                port: port,
-              ));
+              _proceedToNameEntry(
+                QrPayload(
+                  marker: AppConstants.appMarker,
+                  version: AppConstants.protocolVersion,
+                  sessionId: '',
+                  sessionName: 'Манчкин',
+                  hostIps: hostIps,
+                  port: port,
+                ),
+              );
             },
             child: const Text('Новый игрок'),
           ),
@@ -425,354 +486,514 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: math.max(0, constraints.maxHeight - 32)),
+                    constraints: BoxConstraints(
+                      minHeight: math.max(0, constraints.maxHeight - 32),
+                    ),
                     child: IntrinsicHeight(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Spacer(),
-                          Center(
-                            child: Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryGold.withOpacity(0.12),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.primaryGold.withOpacity(0.4), width: 1.5),
-                              ),
-                              child: const Icon(
-                                Icons.shield_rounded,
-                                size: 28,
-                                color: AppColors.primaryGold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            'МАНЧКИН',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 4,
-                              color: AppColors.primaryGold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'OFFLINE COMPANION & RULES',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 1.8,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          const Spacer(),
-
-                  // Live active host session card
-                  if (activeHost != null) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Icon(Icons.table_restaurant, color: AppColors.primaryGold, size: 20),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Активный стол (Ведущий)',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: AppColors.textPrimary,
+                      child: FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: SlideTransition(
+                          position: _slideAnimation,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Spacer(),
+                              Center(
+                                child: Container(
+                                  width: 62,
+                                  height: 62,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryGold.withValues(
+                                      alpha: 0.11,
+                                    ),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.primaryGold.withValues(
+                                        alpha: 0.36,
+                                      ),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.shield_rounded,
+                                    size: 30,
+                                    color: AppColors.primaryGold,
                                   ),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Стол: ${activeHost.engine.snapshot.name} • Игроков: ${activeHost.engine.snapshot.players.length}',
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                            ),
-                            const SizedBox(height: 12),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Wrap(
-                                alignment: WrapAlignment.end,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  TextButton(
-                                    onPressed: () async {
-                                      await ref.read(hostSessionProvider.notifier).endSession();
-                                      await _checkResumableSessions();
-                                    },
-                                    child: const Text('Завершить стол', style: TextStyle(color: AppColors.accentCrimson)),
-                                  ),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          settings: const RouteSettings(name: '/table'),
-                                          builder: (_) => const HostGameScreen(),
-                                        ),
-                                      );
-                                    },
-                                    child: const Text('Вернуться за стол'),
-                                  ),
-                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                              const SizedBox(height: 14),
+                              const Text(
+                                'МАНЧКИН',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 4.5,
+                                  color: AppColors.primaryGold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'OFFLINE COMPANION & RULES',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 2.0,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              const Spacer(),
 
-                  // Live active player session card
-                  if (activeClient != null &&
-                      activeClient.connectionStatus != SyncConnectionStatus.disconnected &&
-                      activeHost == null) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  activeClient.connectionStatus == SyncConnectionStatus.connected
-                                      ? Icons.wifi
-                                      : Icons.wifi_off,
-                                  color: activeClient.connectionStatus == SyncConnectionStatus.connected
-                                      ? AppColors.statusConnected
-                                      : AppColors.statusReconnecting,
+                              // Live active host session card
+                              if (activeHost != null) ...[
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.table_restaurant,
+                                              color: AppColors.primaryGold,
+                                              size: 20,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              'Активный стол (Ведущий)',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Стол: ${activeHost.engine.snapshot.name} • Игроков: ${activeHost.engine.snapshot.players.length}',
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.end,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              TextButton(
+                                                onPressed: () async {
+                                                  await ref
+                                                      .read(
+                                                        hostSessionProvider
+                                                            .notifier,
+                                                      )
+                                                      .endSession();
+                                                  await _checkResumableSessions();
+                                                },
+                                                child: const Text(
+                                                  'Завершить стол',
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.accentCrimson,
+                                                  ),
+                                                ),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      settings:
+                                                          const RouteSettings(
+                                                            name: '/table',
+                                                          ),
+                                                      builder: (_) =>
+                                                          const HostGameScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                                child: const Text(
+                                                  'Вернуться за стол',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+
+                              // Live active player session card
+                              if (activeClient != null &&
+                                  activeClient.connectionStatus !=
+                                      SyncConnectionStatus.disconnected &&
+                                  activeHost == null) ...[
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              activeClient.connectionStatus ==
+                                                      SyncConnectionStatus
+                                                          .connected
+                                                  ? Icons.wifi
+                                                  : Icons.wifi_off,
+                                              color:
+                                                  activeClient
+                                                          .connectionStatus ==
+                                                      SyncConnectionStatus
+                                                          .connected
+                                                  ? AppColors.statusConnected
+                                                  : AppColors
+                                                        .statusReconnecting,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              'Активное подключение (Игрок)',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Персонаж: ${activeClient.engine.selfPlayer?.name ?? activeClient.engine.playerName}',
+                                          style: const TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        if (activeClient
+                                                .engine
+                                                .snapshot
+                                                ?.name !=
+                                            null)
+                                          Text(
+                                            'Стол: ${activeClient.engine.snapshot!.name}',
+                                            style: const TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        const SizedBox(height: 12),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.end,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  ref
+                                                      .read(
+                                                        clientSessionProvider
+                                                            .notifier,
+                                                      )
+                                                      .leaveSession();
+                                                },
+                                                child: const Text(
+                                                  'Покинуть стол',
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.accentCrimson,
+                                                  ),
+                                                ),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      settings:
+                                                          const RouteSettings(
+                                                            name: '/table',
+                                                          ),
+                                                      builder: (_) =>
+                                                          const PlayerGameScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                                child: const Text(
+                                                  'Вернуться за стол',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+
+                              // Resumable session card
+                              if (activeHost == null &&
+                                  activeClient == null &&
+                                  _resumableHostSnapshot != null) ...[
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.history,
+                                              color: AppColors.textSecondary,
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              'Сохраненная сессия стола',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Игроков за столом: ${_resumableHostSnapshot!.players.length}',
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.end,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              TextButton(
+                                                onPressed: () async {
+                                                  await SessionSnapshotStore.deleteSnapshot(
+                                                    _resumableHostSnapshot!
+                                                        .sessionId,
+                                                  );
+                                                  setState(
+                                                    () =>
+                                                        _resumableHostSnapshot =
+                                                            null,
+                                                  );
+                                                },
+                                                child: const Text(
+                                                  'Удалить',
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.accentCrimson,
+                                                  ),
+                                                ),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: () =>
+                                                    _resumeHostSession(
+                                                      _resumableHostSnapshot!,
+                                                    ),
+                                                child: const Text(
+                                                  'Возобновить',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+
+                              // Resume player session if any
+                              if (activeHost == null &&
+                                  activeClient == null &&
+                                  _resumablePlayerSession != null &&
+                                  _resumableHostSnapshot == null) ...[
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.wifi,
+                                              color: AppColors.primaryGold,
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              'Вернуться за стол?',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Стол: ${_resumablePlayerSession!.sessionName}',
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Персонаж: ${_resumablePlayerSession!.playerName}',
+                                          style: const TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.end,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              TextButton(
+                                                onPressed: () async {
+                                                  await SettingsStore.clearActiveReconnectSession();
+                                                  setState(
+                                                    () =>
+                                                        _resumablePlayerSession =
+                                                            null,
+                                                  );
+                                                },
+                                                child: const Text(
+                                                  'Забыть',
+                                                  style: TextStyle(
+                                                    color: AppColors.textMuted,
+                                                  ),
+                                                ),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: () {
+                                                  _connectToSession(
+                                                    playerName:
+                                                        _resumablePlayerSession!
+                                                            .playerName,
+                                                    hostIps:
+                                                        _resumablePlayerSession!
+                                                            .hostIps,
+                                                    port:
+                                                        _resumablePlayerSession!
+                                                            .port,
+                                                    token:
+                                                        _resumablePlayerSession!
+                                                            .token,
+                                                    playerId:
+                                                        _resumablePlayerSession!
+                                                            .playerId,
+                                                  );
+                                                },
+                                                child: const Text('Войти'),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+
+                              // Actions
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(52),
+                                ),
+                                icon: const Icon(
+                                  Icons.table_restaurant,
                                   size: 20,
                                 ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'Активное подключение (Игрок)',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: AppColors.textPrimary,
-                                  ),
+                                label: const Text('Создать стол'),
+                                onPressed: _startHostFlow,
+                              ),
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(52),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Персонаж: ${activeClient.engine.selfPlayer?.name ?? activeClient.engine.playerName}',
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 13,
+                                icon: const Icon(Icons.group_add, size: 20),
+                                label: const Text('Подключиться к столу'),
+                                onPressed: _startJoinFlow,
                               ),
-                            ),
-                            if (activeClient.engine.snapshot?.name != null)
-                              Text(
-                                'Стол: ${activeClient.engine.snapshot!.name}',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(52),
+                                ),
+                                icon: const Icon(Icons.menu_book, size: 20),
+                                label: const Text('Справочник правил'),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const RulesSearchScreen(),
+                                    ),
+                                  );
+                                },
                               ),
-                            const SizedBox(height: 12),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Wrap(
-                                alignment: WrapAlignment.end,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  TextButton(
-                                    onPressed: () {
-                                      ref.read(clientSessionProvider.notifier).leaveSession();
-                                    },
-                                    child: const Text('Покинуть стол', style: TextStyle(color: AppColors.accentCrimson)),
-                                  ),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          settings: const RouteSettings(name: '/table'),
-                                          builder: (_) => const PlayerGameScreen(),
-                                        ),
-                                      );
-                                    },
-                                    child: const Text('Вернуться за стол'),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                              const Spacer(),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Resumable session card
-                  if (activeHost == null && activeClient == null && _resumableHostSnapshot != null) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Icon(Icons.history, color: AppColors.textSecondary, size: 18),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Сохраненная сессия стола',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Игроков за столом: ${_resumableHostSnapshot!.players.length}',
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () async {
-                                    await SessionSnapshotStore.deleteSnapshot(
-                                      _resumableHostSnapshot!.sessionId,
-                                    );
-                                    setState(() => _resumableHostSnapshot = null);
-                                  },
-                                  child: const Text('Удалить', style: TextStyle(color: AppColors.accentCrimson)),
-                                ),
-                                const SizedBox(width: 8),
-                                ElevatedButton(
-                                  onPressed: () => _resumeHostSession(_resumableHostSnapshot!),
-                                  child: const Text('Возобновить'),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Resume player session if any
-                  if (activeHost == null && activeClient == null && _resumablePlayerSession != null && _resumableHostSnapshot == null) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Icon(Icons.wifi, color: AppColors.primaryGold, size: 18),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Вернуться за стол?',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Стол: ${_resumablePlayerSession!.sessionName}',
-                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                            ),
-                            Text(
-                              'Персонаж: ${_resumablePlayerSession!.playerName}',
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () async {
-                                    await SettingsStore.clearActiveReconnectSession();
-                                    setState(() => _resumablePlayerSession = null);
-                                  },
-                                  child: const Text('Забыть', style: TextStyle(color: AppColors.textMuted)),
-                                ),
-                                const SizedBox(width: 8),
-                                ElevatedButton(
-                                  onPressed: () {
-                                    _connectToSession(
-                                      playerName: _resumablePlayerSession!.playerName,
-                                      hostIps: _resumablePlayerSession!.hostIps,
-                                      port: _resumablePlayerSession!.port,
-                                      token: _resumablePlayerSession!.token,
-                                      playerId: _resumablePlayerSession!.playerId,
-                                    );
-                                  },
-                                  child: const Text('Войти'),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Actions
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.table_restaurant, size: 20),
-                    label: const Text('Создать стол'),
-                    onPressed: _startHostFlow,
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.group_add, size: 20),
-                    label: const Text('Подключиться к столу'),
-                    onPressed: _startJoinFlow,
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.menu_book, size: 20),
-                    label: const Text('Справочник правил'),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RulesSearchScreen()),
-                      );
-                    },
-                  ),
-                  const Spacer(),
-                ],
-              ),
+                );
+              },
             ),
           ),
-        );
-      },
-    ),
-  ),
-),
-),
-);
+        ),
+      ),
+    );
   }
 }

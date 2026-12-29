@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../sync/protocol/models.dart';
 import '../theme/app_colors.dart';
 
@@ -24,8 +25,9 @@ class _ReasonSelectorState extends State<ReasonSelector> {
   void initState() {
     super.initState();
     _selectedKind = widget.initialReason.kind;
-    _customController =
-        TextEditingController(text: widget.initialReason.customText ?? '');
+    _customController = TextEditingController(
+      text: widget.initialReason.customText ?? '',
+    );
     _customController.addListener(_notifyChange);
   }
 
@@ -81,19 +83,26 @@ class _ReasonSelectorState extends State<ReasonSelector> {
             ),
           ],
         ),
-        if (_selectedKind == ReasonKind.other) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _customController,
-            autofocus: true,
-            maxLength: 64,
-            decoration: const InputDecoration(
-              labelText: 'Укажите причину (обязательно)',
-              hintText: 'Проклятие, смывка, помощь и т.д.',
-              counterText: '',
-            ),
-          ),
-        ],
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _selectedKind == ReasonKind.other
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: TextField(
+                    controller: _customController,
+                    autofocus: true,
+                    maxLength: 64,
+                    decoration: const InputDecoration(
+                      labelText: 'Укажите причину (обязательно)',
+                      hintText: 'Проклятие, смывка, помощь и т.д.',
+                      counterText: '',
+                    ),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/widgets/anchored_menu.dart';
 import 'package:munchkin_companion/sync/protocol/models.dart';
+
 import '../application/host_session_controller.dart';
 import 'host_game_screen.dart';
 
@@ -36,9 +39,8 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
 
   void _copyToClipboard(String text, String message) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showAddPlayerDialog() {
@@ -64,9 +66,9 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
             onPressed: () {
               final name = controller.text.trim();
               Navigator.of(ctx).pop();
-              ref.read(hostSessionProvider.notifier).addLocalPlayer(
-                    name.isEmpty ? 'Игрок' : name,
-                  );
+              ref
+                  .read(hostSessionProvider.notifier)
+                  .addLocalPlayer(name.isEmpty ? 'Игрок' : name);
             },
             child: const Text('Добавить'),
           ),
@@ -104,9 +106,7 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
   Widget build(BuildContext context) {
     final hostState = ref.watch(hostSessionProvider);
     if (hostState == null) {
-      return const Scaffold(
-        body: Center(child: Text('Сессия не запущена.')),
-      );
+      return const Scaffold(body: Center(child: Text('Сессия не запущена.')));
     }
 
     final ips = ref.watch(hostIpsProvider);
@@ -168,38 +168,54 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
             child: Column(
               children: [
                 // Hotspot + VPN Warning Banner
-                Consumer(
-                  builder: (context, ref, _) {
-                    final warningAsync = ref.watch(hostHotspotVpnWarningProvider);
-                    if (warningAsync.value == true) {
-                      return Card(
-                        color: AppColors.darkCard,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        shape: RoundedRectangleBorder(
-                          side: const BorderSide(color: AppColors.accentCrimson),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.warning_amber_rounded, color: AppColors.accentCrimson, size: 22),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Внимание: Обнаружен активный VPN при раздаче точки доступа Wi-Fi. '
-                                  'Игроки могут не видеть этот стол. Включите «LAN bypass / Разрешить локальную сеть» в настройках VPN или отключите VPN.',
-                                  style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final warningAsync = ref.watch(
+                        hostHotspotVpnWarningProvider,
                       );
-                    }
-                    return const SizedBox.shrink();
-                  },
+                      if (warningAsync.value == true) {
+                        return Card(
+                          color: AppColors.darkCard,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          shape: RoundedRectangleBorder(
+                            side: const BorderSide(
+                              color: AppColors.accentCrimson,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: AppColors.accentCrimson,
+                                  size: 22,
+                                ),
+                                SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Внимание: Обнаружен активный VPN при раздаче точки доступа Wi-Fi. '
+                                    'Игроки могут не видеть этот стол. Включите «LAN bypass / Разрешить локальную сеть» в настройках VPN или отключите VPN.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ),
 
                 // QR Card
@@ -236,11 +252,14 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              'Порт: $port • IP: ${ips.join(", ")}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
+                            Flexible(
+                              child: Text(
+                                'Порт: $port • IP: ${ips.join(", ")}',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ),
                             IconButton(
@@ -262,62 +281,85 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                 // Join Approval Switch
                 SwitchListTile(
                   title: const Text('Ручное одобрение игроков'),
-                  subtitle: const Text('Запрашивать подтверждение ведущего при входе'),
+                  subtitle: const Text(
+                    'Запрашивать подтверждение ведущего при входе',
+                  ),
                   value: engine.requireJoinApproval,
                   onChanged: (val) {
-                    ref.read(hostSessionProvider.notifier).setRequireJoinApproval(val);
+                    ref
+                        .read(hostSessionProvider.notifier)
+                        .setRequireJoinApproval(val);
                   },
                 ),
 
                 // Pending Approvals
-                if (pendingApprovals.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Заявки на подключение:',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          ...pendingApprovals.map((req) {
-                            return ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(req.name),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: pendingApprovals.isNotEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.check, color: AppColors.accentGreen),
-                                    onPressed: () {
-                                      ref
-                                          .read(hostSessionProvider.notifier)
-                                          .approveJoin(req.reqId);
-                                    },
+                                  const Text(
+                                    'Заявки на подключение:',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
+                                    ),
                                   ),
-                                  IconButton(
-                                    icon: const Icon(Icons.close, color: AppColors.accentCrimson),
-                                    onPressed: () {
-                                      ref
-                                          .read(hostSessionProvider.notifier)
-                                          .denyJoin(req.reqId);
-                                    },
-                                  ),
+                                  ...pendingApprovals.map((req) {
+                                    return ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(req.name),
+                                      trailing: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.check,
+                                              color: AppColors.accentGreen,
+                                            ),
+                                            onPressed: () {
+                                              ref
+                                                  .read(
+                                                    hostSessionProvider
+                                                        .notifier,
+                                                  )
+                                                  .approveJoin(req.reqId);
+                                            },
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.close,
+                                              color: AppColors.accentCrimson,
+                                            ),
+                                            onPressed: () {
+                                              ref
+                                                  .read(
+                                                    hostSessionProvider
+                                                        .notifier,
+                                                  )
+                                                  .denyJoin(req.reqId);
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
 
                 const SizedBox(height: 12),
 
@@ -354,8 +396,11 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
 
                     final isHost = player.id == engine.hostPlayerId;
 
-                    final rosterEntry = engine.node.roster.where((r) => r.playerId == playerId).firstOrNull;
-                    final isDeputy = rosterEntry != null && rosterEntry.rank == 1 && !isHost;
+                    final rosterEntry = engine.node.roster
+                        .where((r) => r.playerId == playerId)
+                        .firstOrNull;
+                    final isDeputy =
+                        rosterEntry != null && rosterEntry.rank == 1 && !isHost;
 
                     return Card(
                       child: ListTile(
@@ -373,14 +418,23 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                         ),
                         title: Row(
                           children: [
-                            Text(player.name),
+                            Flexible(
+                              child: Text(
+                                player.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                             if (isDeputy) ...[
                               const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.statusReconnecting.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(4),
+                                  color: AppColors.statusReconnecting
+                                      .withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: const Text(
                                   'Заместитель',
@@ -398,55 +452,63 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                           isHost ? 'Ведущий стола' : 'В игре',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isHost ? AppColors.textSecondary : AppColors.accentGreen,
+                            color: isHost
+                                ? AppColors.textSecondary
+                                : AppColors.accentGreen,
                           ),
                         ),
                         trailing: isHost
                             ? null
-                            : PopupMenuButton<String>(
-                                icon: const Icon(Icons.more_vert, size: 20),
+                            : AnchoredMenuButton<String>(
+                                icon: const Icon(
+                                  Icons.more_vert,
+                                  size: 20,
+                                  color: AppColors.textSecondary,
+                                ),
+                                tooltip: 'Действия с игроком',
+                                preferAbove: false,
+                                preferAlignEnd: true,
+                                padding: const EdgeInsets.all(10),
                                 onSelected: (val) {
                                   if (val == 'transfer') {
-                                    _confirmTransferHost(player.id, player.name);
+                                    _confirmTransferHost(
+                                      player.id,
+                                      player.name,
+                                    );
                                   } else if (val == 'deputy') {
-                                    ref.read(hostSessionProvider.notifier).nominateDeputy(player.id);
+                                    ref
+                                        .read(hostSessionProvider.notifier)
+                                        .nominateDeputy(player.id);
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('${player.name} назначен заместителем ведущего')),
+                                      SnackBar(
+                                        content: Text(
+                                          '${player.name} назначен заместителем ведущего',
+                                        ),
+                                      ),
                                     );
                                   } else if (val == 'kick') {
-                                    ref.read(hostSessionProvider.notifier).kickPlayer(player.id);
+                                    ref
+                                        .read(hostSessionProvider.notifier)
+                                        .kickPlayer(player.id);
                                   }
                                 },
-                                itemBuilder: (ctx) => [
-                                  const PopupMenuItem(
+                                itemBuilder: (ctx) => const [
+                                  AnchoredMenuItem(
                                     value: 'deputy',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.star_outline, size: 18),
-                                        SizedBox(width: 8),
-                                        Text('Назначить заместителем'),
-                                      ],
-                                    ),
+                                    icon: Icons.star_outline,
+                                    label: 'Назначить заместителем',
                                   ),
-                                  const PopupMenuItem(
+                                  AnchoredMenuItem(
                                     value: 'transfer',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.swap_horiz, size: 18),
-                                        SizedBox(width: 8),
-                                        Text('Сделать ведущим'),
-                                      ],
-                                    ),
+                                    icon: Icons.swap_horiz,
+                                    label: 'Сделать ведущим',
                                   ),
-                                  const PopupMenuItem(
+                                  AnchoredMenuDivider(),
+                                  AnchoredMenuItem(
                                     value: 'kick',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.person_remove, size: 18, color: AppColors.accentCrimson),
-                                        SizedBox(width: 8),
-                                        Text('Исключить', style: TextStyle(color: AppColors.accentCrimson)),
-                                      ],
-                                    ),
+                                    icon: Icons.person_remove,
+                                    label: 'Исключить',
+                                    color: AppColors.accentCrimson,
                                   ),
                                 ],
                               ),

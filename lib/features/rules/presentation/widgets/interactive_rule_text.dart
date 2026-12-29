@@ -1,10 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../application/glossary_service.dart';
 import '../../application/rules_controller.dart';
+import '../../domain/rules_entities.dart';
 import '../../domain/rules_glossary.dart';
+import '../entity_detail_screen.dart';
 import 'term_detail_modal.dart';
 
 class InteractiveRuleText extends ConsumerStatefulWidget {
@@ -20,7 +23,8 @@ class InteractiveRuleText extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<InteractiveRuleText> createState() => _InteractiveRuleTextState();
+  ConsumerState<InteractiveRuleText> createState() =>
+      _InteractiveRuleTextState();
 }
 
 class _InteractiveRuleTextState extends ConsumerState<InteractiveRuleText> {
@@ -37,11 +41,23 @@ class _InteractiveRuleTextState extends ConsumerState<InteractiveRuleText> {
 
   void _onTermTapped(BuildContext context, RuleTerm term) {
     final bundles = ref.read(rulesProvider).bundles;
-    TermDetailModal.show(
-      context: context,
-      term: term,
-      bundles: bundles,
-    );
+    TermDetailModal.show(context: context, term: term, bundles: bundles);
+  }
+
+  void _onEntityTapped(BuildContext context, String entityId) {
+    final allEntities = ref.read(allRuleEntitiesProvider);
+    RuleEntity? target;
+    for (final e in allEntities) {
+      if (e.id == entityId) {
+        target = e;
+        break;
+      }
+    }
+    if (target != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => EntityDetailScreen(entity: target!)),
+      );
+    }
   }
 
   @override
@@ -54,7 +70,8 @@ class _InteractiveRuleTextState extends ConsumerState<InteractiveRuleText> {
     final glossaryService = ref.watch(glossaryServiceProvider);
     final spans = glossaryService.parseText(widget.text);
 
-    final defaultStyle = widget.style ??
+    final defaultStyle =
+        widget.style ??
         const TextStyle(
           fontSize: 14,
           height: 1.5,
@@ -77,31 +94,40 @@ class _InteractiveRuleTextState extends ConsumerState<InteractiveRuleText> {
               color: AppColors.primaryGold,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.underline,
-              decorationColor: AppColors.primaryGold.withOpacity(0.5),
+              decorationColor: AppColors.primaryGold.withValues(alpha: 0.5),
+              decorationThickness: 1.2,
+            ),
+            recognizer: recognizer,
+          ),
+        );
+      } else if (item.isEntity && item.linkedEntityId != null) {
+        final entityId = item.linkedEntityId!;
+        final recognizer = TapGestureRecognizer()
+          ..onTap = () => _onEntityTapped(context, entityId);
+        _recognizers.add(recognizer);
+
+        textSpans.add(
+          TextSpan(
+            text: item.text,
+            style: defaultStyle.copyWith(
+              color: AppColors.accentBlue,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+              decorationColor: AppColors.accentBlue.withValues(alpha: 0.55),
               decorationThickness: 1.2,
             ),
             recognizer: recognizer,
           ),
         );
       } else {
-        textSpans.add(
-          TextSpan(
-            text: item.text,
-            style: defaultStyle,
-          ),
-        );
+        textSpans.add(TextSpan(text: item.text, style: defaultStyle));
       }
     }
 
-    final richText = SelectableText.rich(
-      TextSpan(children: textSpans),
-    );
+    final richText = SelectableText.rich(TextSpan(children: textSpans));
 
     if (widget.fillWidth) {
-      return SizedBox(
-        width: double.infinity,
-        child: richText,
-      );
+      return SizedBox(width: double.infinity, child: richText);
     }
 
     return richText;

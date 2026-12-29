@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../data/static_glossary_spans.g.dart';
 import '../domain/rules_glossary.dart';
 import 'glossary_data.dart';
@@ -6,14 +7,30 @@ import 'glossary_data.dart';
 class TextSpanItem {
   final String text;
   final RuleTerm? matchedTerm;
+  final String? linkedEntityId;
 
-  const TextSpanItem.text(this.text) : matchedTerm = null;
-  const TextSpanItem.term(this.text, this.matchedTerm);
+  const TextSpanItem.text(this.text)
+    : matchedTerm = null,
+      linkedEntityId = null;
+
+  const TextSpanItem.term(this.text, this.matchedTerm) : linkedEntityId = null;
+
+  const TextSpanItem.entity(this.text, this.linkedEntityId)
+    : matchedTerm = null;
 
   bool get isTerm => matchedTerm != null;
+  bool get isEntity => linkedEntityId != null;
+  bool get isLink => isTerm || isEntity;
 }
 
 class GlossaryService {
+  /// Matches explicit inline smart links:
+  /// - `[[Текст|term_id]]` -> glossary term link
+  /// - `[[Текст|entity:card_id]]` -> direct card link
+  static final RegExp _explicitLinkRegex = RegExp(
+    r'\[\[([^\]|]+)\|([^\]]+)\]\]',
+  );
+
   final Map<String, RuleTerm> _termsById = {};
   final Map<String, RuleTerm> _aliasMap = {};
   List<String> _sortedAliases = [];
@@ -22,10 +39,30 @@ class GlossaryService {
     registerTerms(initialTerms);
   }
 
+  /// Removes explicit `[[label|target]]` smart-link markup for search indexing
+  /// and plain-text previews.
+  static String stripMarkup(String rawText) {
+    if (!rawText.contains('[[')) return rawText;
+    return rawText.replaceAllMapped(
+      _explicitLinkRegex,
+      (m) => m.group(1) ?? '',
+    );
+  }
+
+  /// Formats an explicit inline smart-link marker.
+  static String formatTermLink(String label, String termId) =>
+      '[[$label|$termId]]';
+
+  /// Formats an explicit inline link to a rule card (`RuleEntity`).
+  static String formatEntityLink(String label, String entityId) =>
+      '[[$label|entity:$entityId]]';
+
   void registerTerm(RuleTerm term) {
     _termsById[term.id] = term;
     final primary = term.term.trim().toLowerCase();
-    _aliasMap[primary] = term;
+    if (term.id != 'term_power') {
+      _aliasMap[primary] = term;
+    }
 
     for (final a in term.aliases) {
       final norm = a.trim().toLowerCase();
@@ -41,7 +78,9 @@ class GlossaryService {
     for (final t in terms) {
       _termsById[t.id] = t;
       final primary = t.term.trim().toLowerCase();
-      _aliasMap[primary] = t;
+      if (t.id != 'term_power') {
+        _aliasMap[primary] = t;
+      }
       for (final a in t.aliases) {
         final norm = a.trim().toLowerCase();
         if (norm.isNotEmpty) {
@@ -60,20 +99,20 @@ class GlossaryService {
 
   RuleTerm? getTermById(String id) => _termsById[id];
 
+  // Conservative Russian stems aligned with tool/generate_glossary_spans.py
+  // (intentionally excludes ambiguous stems like 'класс', 'печат', 'древн').
   static const Map<String, String> _stemToTermId = {
+    'непотребств': 'term_bad_stuff',
     'уровн': 'term_level',
-    'класс': 'term_class',
     'шмотк': 'term_item',
     'монстр': 'term_monster',
     'проклят': 'term_curse',
     'смыв': 'term_runaway',
-    'непотребств': 'term_bad_stuff',
     'наемник': 'term_hireling',
     'наёмник': 'term_hireling',
     'скакун': 'term_steed',
     'подземел': 'term_dungeon',
     'портал': 'term_portal',
-    'печат': 'term_seal',
     'сивучат': 'term_seal',
     'катастроф': 'term_disaster',
     'моджо': 'term_mojo',
@@ -81,6 +120,12 @@ class GlossaryService {
     'акцент': 'term_accent',
     'корабл': 'term_ship',
     'стил': 'term_style',
+    'фракци': 'term_faction',
+    'элитн': 'term_elite',
+    'легендарн': 'term_legendary',
+    'щедрост': 'term_charity',
+    'сокровищ': 'term_treasure',
+    'лазер': 'term_laser',
   };
 
   RuleTerm? findTermByWord(String word) {
@@ -98,12 +143,22 @@ class GlossaryService {
 
   List<RuleTerm> get allTerms => _termsById.values.toList();
 
-  /// Tokenizes [rawText] into plain text spans and matched [RuleTerm] spans.
-  /// First checks the precomputed static glossary index (O(1) lookup, 0 runtime parsing).
-  /// Falls back to dynamic parsing only if text was not indexed at compile time.
+  /// Tokenizes [rawText] into plain text spans, glossary term links, and
+  /// explicit card links.
+  ///
+  /// 1. Explicit `[[label|term_id]]` / `[[label|entity:id]]` markers are parsed
+  ///    first so user-edited smart links always survive edits and LAN sync.
+  /// 2. Plain text without explicit markers uses the precomputed static index
+  ///    (O(1) lookup) when available.
+  /// 3. Edited or unindexed segments fall back to deterministic dynamic alias +
+  ///    conservative stem matching.
   List<TextSpanItem> parseText(String rawText) {
     if (rawText.isEmpty) {
       return [const TextSpanItem.text('')];
+    }
+
+    if (rawText.contains('[[')) {
+      return _parseWithExplicitLinks(rawText);
     }
 
     // 1. Static precomputed spans (zero CPU cost, deterministic on all devices)
@@ -116,8 +171,47 @@ class GlossaryService {
     return _dynamicParseText(rawText);
   }
 
+  List<TextSpanItem> _parseWithExplicitLinks(String rawText) {
+    final result = <TextSpanItem>[];
+    var cursor = 0;
+
+    for (final m in _explicitLinkRegex.allMatches(rawText)) {
+      if (m.start > cursor) {
+        final segment = rawText.substring(cursor, m.start);
+        result.addAll(_dynamicParseText(segment));
+      }
+
+      final label = (m.group(1) ?? '').trim();
+      final target = (m.group(2) ?? '').trim();
+      if (target.startsWith('entity:')) {
+        final entityId = target.substring('entity:'.length).trim();
+        if (entityId.isNotEmpty && label.isNotEmpty) {
+          result.add(TextSpanItem.entity(label, entityId));
+        } else {
+          result.add(TextSpanItem.text(label));
+        }
+      } else {
+        final term = _termsById[target];
+        if (term != null && label.isNotEmpty) {
+          result.add(TextSpanItem.term(label, term));
+        } else {
+          result.add(TextSpanItem.text(label));
+        }
+      }
+      cursor = m.end;
+    }
+
+    if (cursor < rawText.length) {
+      result.addAll(_dynamicParseText(rawText.substring(cursor)));
+    }
+
+    return result.isEmpty ? [const TextSpanItem.text('')] : result;
+  }
+
   List<TextSpanItem> _buildSpansFromStatic(
-      String rawText, List<StaticSpan> staticSpans) {
+    String rawText,
+    List<StaticSpan> staticSpans,
+  ) {
     if (staticSpans.isEmpty) {
       return [TextSpanItem.text(rawText)];
     }
@@ -126,8 +220,9 @@ class GlossaryService {
     int current = 0;
 
     for (final span in staticSpans) {
-      // Validate boundaries against text length
-      if (span.start < current || span.end > rawText.length || span.start >= span.end) {
+      if (span.start < current ||
+          span.end > rawText.length ||
+          span.start >= span.end) {
         return _dynamicParseText(rawText);
       }
 
@@ -151,15 +246,17 @@ class GlossaryService {
     return result;
   }
 
+  static final RegExp _wordRegex = RegExp(r'[a-zA-Zа-яА-ЯёЁ0-9_-]+');
+
   List<TextSpanItem> _dynamicParseText(String rawText) {
-    if (_sortedAliases.isEmpty) {
-      return [TextSpanItem.text(rawText)];
+    if (rawText.isEmpty || _sortedAliases.isEmpty) {
+      return rawText.isEmpty ? const [] : [TextSpanItem.text(rawText)];
     }
 
     final lower = rawText.toLowerCase();
     final matches = <TermMatchSpan>[];
 
-    // Search for all alias occurrences
+    // 1. Exact alias matches (longer phrases first)
     for (final alias in _sortedAliases) {
       int searchStart = 0;
       while (searchStart < lower.length) {
@@ -168,24 +265,26 @@ class GlossaryService {
 
         final foundEnd = found + alias.length;
 
-        // Verify word boundaries
         final isStartBoundary = (found == 0) || !_isWordChar(lower[found - 1]);
         final isEndBoundary =
             (foundEnd >= lower.length) || !_isWordChar(lower[foundEnd]);
 
         if (isStartBoundary && isEndBoundary) {
-          // Check for collision with already matched longer spans
-          final collides = matches.any((m) =>
-              (found >= m.start && found < m.end) ||
-              (foundEnd > m.start && foundEnd <= m.end));
+          final collides = matches.any(
+            (m) =>
+                (found >= m.start && found < m.end) ||
+                (foundEnd > m.start && foundEnd <= m.end),
+          );
 
           if (!collides) {
-            matches.add(TermMatchSpan(
-              start: found,
-              end: foundEnd,
-              matchedText: rawText.substring(found, foundEnd),
-              term: _aliasMap[alias]!,
-            ));
+            matches.add(
+              TermMatchSpan(
+                start: found,
+                end: foundEnd,
+                matchedText: rawText.substring(found, foundEnd),
+                term: _aliasMap[alias]!,
+              ),
+            );
           }
         }
 
@@ -193,17 +292,42 @@ class GlossaryService {
       }
     }
 
+    // 2. Conservative stem matches for inflected Russian words not already covered
+    final sortedStems = _stemToTermId.entries.toList()
+      ..sort((a, b) => b.key.length.compareTo(a.key.length));
+    for (final w in _wordRegex.allMatches(rawText)) {
+      final covered = matches.any((m) => w.start >= m.start && w.end <= m.end);
+      if (covered) continue;
+      final wordLower = w.group(0)!.toLowerCase();
+      for (final stemEntry in sortedStems) {
+        if (wordLower.startsWith(stemEntry.key)) {
+          final term = _termsById[stemEntry.value];
+          if (term != null) {
+            matches.add(
+              TermMatchSpan(
+                start: w.start,
+                end: w.end,
+                matchedText: w.group(0)!,
+                term: term,
+              ),
+            );
+          }
+          break;
+        }
+      }
+    }
+
     if (matches.isEmpty) {
       return [TextSpanItem.text(rawText)];
     }
 
-    // Sort matches by start position
     matches.sort((a, b) => a.start.compareTo(b.start));
 
     final result = <TextSpanItem>[];
     int current = 0;
 
     for (final match in matches) {
+      if (match.start < current) continue;
       if (match.start > current) {
         result.add(TextSpanItem.text(rawText.substring(current, match.start)));
       }
@@ -221,7 +345,6 @@ class GlossaryService {
   static bool _isWordChar(String char) {
     if (char.isEmpty) return false;
     final code = char.codeUnitAt(0);
-    // 0-9, a-z, A-Z, Russian Cyrillic (0x0400 to 0x04FF), and underscore/hyphen
     return (code >= 48 && code <= 57) ||
         (code >= 65 && code <= 90) ||
         (code >= 97 && code <= 122) ||

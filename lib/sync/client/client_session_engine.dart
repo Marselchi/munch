@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../common/connection_status.dart';
 import '../common/discovery_beacon.dart';
@@ -27,6 +29,7 @@ class ClientSessionEngine {
   final String? claimPlayerId;
   final List<String> listenIps;
   final int? listenPort;
+  String? rulesHash;
 
   final WebSocketClient _client = WebSocketClient();
   late final ReconnectPolicy _reconnectPolicy;
@@ -60,8 +63,10 @@ class ClientSessionEngine {
   void Function(String reqId, String? message)? onLevelRequestDenied;
   void Function(String reqId)? onLevelRequestAcked;
   void Function(HostChanged event)? onHostChanged;
+  void Function(String hash, Map<String, dynamic> overrides)? onRulesSynced;
   Future<HostWebSocketServer> Function()? onStartLocalServer;
-  void Function(HostWebSocketServer server, HostRole hostRole)? onPromotedToHost;
+  void Function(HostWebSocketServer server, HostRole hostRole)?
+  onPromotedToHost;
 
   ClientSessionEngine({
     required this.playerName,
@@ -72,9 +77,11 @@ class ClientSessionEngine {
     this.claimPlayerId,
     this.listenIps = const [],
     this.listenPort,
+    this.rulesHash,
     this.onStartLocalServer,
     this.onPromotedToHost,
     this.onHostChanged,
+    this.onRulesSynced,
   }) {
     _token = initialToken;
     _playerId = initialPlayerId ?? claimPlayerId;
@@ -99,6 +106,7 @@ class ClientSessionEngine {
     _snapshot = snapshot;
     _node = SessionNode(initialSnapshot: snapshot);
   }
+
   List<Player> get players => snapshot?.players ?? const [];
   Player? get selfPlayer {
     if (snapshot == null) return null;
@@ -237,7 +245,8 @@ class ClientSessionEngine {
             _node!.resetSnapshot(accept.snapshot);
           }
           _setStatus(SyncConnectionStatus.connected);
-          if (_handshakeCompleter != null && !_handshakeCompleter!.isCompleted) {
+          if (_handshakeCompleter != null &&
+              !_handshakeCompleter!.isCompleted) {
             _handshakeCompleter!.complete(true);
           }
           onStateUpdated?.call();
@@ -247,7 +256,8 @@ class ClientSessionEngine {
           _cancelHandshakeTimer();
           final reject = JoinReject.fromJson(envelope.data);
           _setStatus(SyncConnectionStatus.disconnected);
-          if (_handshakeCompleter != null && !_handshakeCompleter!.isCompleted) {
+          if (_handshakeCompleter != null &&
+              !_handshakeCompleter!.isCompleted) {
             _handshakeCompleter!.complete(false);
           }
           if (reject.claimableSeats.isNotEmpty) {
@@ -281,7 +291,10 @@ class ClientSessionEngine {
         case MessageType.syncPushRequest:
           final req = SyncPushRequest.fromJson(envelope.data);
           final missingEvents = eventLog.eventsAfter(req.hostSeq);
-          _sendEnvelope(MessageType.syncPush, SyncPushMsg(events: missingEvents).toJson());
+          _sendEnvelope(
+            MessageType.syncPush,
+            SyncPushMsg(events: missingEvents).toJson(),
+          );
           break;
 
         case MessageType.hostTransfer:
@@ -295,10 +308,16 @@ class ClientSessionEngine {
           final event = HostChanged(
             seq: envelope.data['seq'] as int? ?? (_node?.currentSeq ?? 0) + 1,
             eventId: envelope.data['eventId'] as String? ?? envelope.id,
-            ts: DateTime.fromMillisecondsSinceEpoch(envelope.data['ts'] as int? ?? envelope.ts),
+            ts: DateTime.fromMillisecondsSinceEpoch(
+              envelope.data['ts'] as int? ?? envelope.ts,
+            ),
             epoch: envelope.data['epoch'] as int,
             newHostPlayerId: envelope.data['newHostPlayerId'] as String,
-            ips: (envelope.data['ips'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
+            ips:
+                (envelope.data['ips'] as List<dynamic>?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                const [],
             port: envelope.data['port'] as int? ?? AppConstants.defaultPort,
           );
           _handleHostChanged(event);
@@ -316,7 +335,8 @@ class ClientSessionEngine {
             _node!.resetSnapshot(snapMsg.snapshot);
           }
           _setStatus(SyncConnectionStatus.connected);
-          if (_handshakeCompleter != null && !_handshakeCompleter!.isCompleted) {
+          if (_handshakeCompleter != null &&
+              !_handshakeCompleter!.isCompleted) {
             _handshakeCompleter!.complete(true);
           }
           onStateUpdated?.call();
@@ -331,7 +351,8 @@ class ClientSessionEngine {
             _applySyncEvent(ev);
           }
           _setStatus(SyncConnectionStatus.connected);
-          if (_handshakeCompleter != null && !_handshakeCompleter!.isCompleted) {
+          if (_handshakeCompleter != null &&
+              !_handshakeCompleter!.isCompleted) {
             _handshakeCompleter!.complete(true);
           }
           onStateUpdated?.call();
@@ -343,12 +364,16 @@ class ClientSessionEngine {
             eventId: envelope.data['eventId'] as String,
             ts: DateTime.fromMillisecondsSinceEpoch(envelope.data['ts'] as int),
             targetPlayerId: envelope.data['targetPlayerId'] as String,
-            initiator: Initiator.fromJson(envelope.data['initiator'] as Map<String, dynamic>),
+            initiator: Initiator.fromJson(
+              envelope.data['initiator'] as Map<String, dynamic>,
+            ),
             delta: envelope.data['delta'] as int?,
             setValue: envelope.data['setValue'] as int?,
             prevLevel: envelope.data['prevLevel'] as int,
             newLevel: envelope.data['newLevel'] as int,
-            reason: LevelReason.fromJson(envelope.data['reason'] as Map<String, dynamic>),
+            reason: LevelReason.fromJson(
+              envelope.data['reason'] as Map<String, dynamic>,
+            ),
           );
           _applySyncEvent(event);
           onStateUpdated?.call();
@@ -371,7 +396,9 @@ class ClientSessionEngine {
             seq: envelope.data['seq'] as int,
             eventId: envelope.data['eventId'] as String,
             ts: DateTime.fromMillisecondsSinceEpoch(envelope.data['ts'] as int),
-            player: Player.fromJson(envelope.data['player'] as Map<String, dynamic>),
+            player: Player.fromJson(
+              envelope.data['player'] as Map<String, dynamic>,
+            ),
           );
           _applySyncEvent(event);
           onStateUpdated?.call();
@@ -412,7 +439,9 @@ class ClientSessionEngine {
             ts: DateTime.fromMillisecondsSinceEpoch(envelope.data['ts'] as int),
             name: envelope.data['name'] as String?,
             settings: envelope.data['settings'] != null
-                ? SessionSettings.fromJson(envelope.data['settings'] as Map<String, dynamic>)
+                ? SessionSettings.fromJson(
+                    envelope.data['settings'] as Map<String, dynamic>,
+                  )
                 : null,
           );
           _applySyncEvent(event);
@@ -420,7 +449,8 @@ class ClientSessionEngine {
           break;
 
         case MessageType.sessionEnded:
-          final reason = envelope.data['reason'] as String? ?? 'Игра завершена.';
+          final reason =
+              envelope.data['reason'] as String? ?? 'Игра завершена.';
           _setStatus(SyncConnectionStatus.disconnected);
           onSessionEnded?.call(reason);
           break;
@@ -437,6 +467,12 @@ class ClientSessionEngine {
           _pendingRequestIds.remove(denied.reqId);
           onLevelRequestDenied?.call(denied.reqId, denied.message);
           onStateUpdated?.call();
+          break;
+
+        case MessageType.rulesSync:
+          final syncMsg = RulesSyncMsg.fromJson(envelope.data);
+          rulesHash = syncMsg.hash;
+          onRulesSynced?.call(syncMsg.hash, syncMsg.overrides);
           break;
 
         case MessageType.heartbeatPong:
@@ -565,6 +601,7 @@ class ClientSessionEngine {
       newName: newName,
       listenIps: listenIps,
       listenPort: listenPort,
+      rulesHash: rulesHash,
     );
     _sendEnvelope(MessageType.seatClaimRequest, req.toJson());
   }
@@ -575,6 +612,7 @@ class ClientSessionEngine {
       appVersion: AppConstants.protocolVersion,
       listenIps: listenIps,
       listenPort: listenPort,
+      rulesHash: rulesHash,
     );
     _sendEnvelope(MessageType.joinRequest, req.toJson());
   }
@@ -584,6 +622,7 @@ class ClientSessionEngine {
       playerId: _playerId!,
       token: _token!,
       lastSeq: eventLog.lastSeq,
+      rulesHash: rulesHash,
     );
     _sendEnvelope(MessageType.rejoinRequest, req.toJson());
   }
@@ -669,12 +708,15 @@ class ClientSessionEngine {
     if (curSnapshot != null && beacon.sid != curSnapshot.sessionId) return;
     if (beacon.epoch < (curSnapshot?.epoch ?? 0)) return;
 
-    final ipsChanged = beacon.ips.isNotEmpty &&
+    final ipsChanged =
+        beacon.ips.isNotEmpty &&
         (hostIps.length != beacon.ips.length ||
             !hostIps.every((ip) => beacon.ips.contains(ip)));
     final portChanged = beacon.port != port;
 
-    if (ipsChanged || portChanged || _status != SyncConnectionStatus.connected) {
+    if (ipsChanged ||
+        portChanged ||
+        _status != SyncConnectionStatus.connected) {
       hostIps = List.from(beacon.ips);
       port = beacon.port;
       _reconnectPolicy.updateCandidates(beacon.ips, beacon.port);
@@ -700,19 +742,22 @@ class ClientSessionEngine {
   }
 
   void _scheduleFailoverElection() {
-    if (_failoverTimer != null || _node == null || _playerId == null || _node!.roster.isEmpty) {
+    if (_failoverTimer != null ||
+        _node == null ||
+        _playerId == null ||
+        _node!.roster.isEmpty) {
       return;
     }
 
-    final candidates = _node!.roster
-        .where((r) => r.playerId != _node!.hostPlayerId)
-        .toList()
-      ..sort((a, b) => a.rank.compareTo(b.rank));
+    final candidates =
+        _node!.roster.where((r) => r.playerId != _node!.hostPlayerId).toList()
+          ..sort((a, b) => a.rank.compareTo(b.rank));
 
     final myIndex = candidates.indexWhere((r) => r.playerId == _playerId);
     if (myIndex < 0) return;
 
-    final electionDelay = AppConstants.failoverGracePeriod +
+    final electionDelay =
+        AppConstants.failoverGracePeriod +
         (AppConstants.failoverRankInterval * myIndex);
 
     _failoverTimer = Timer(electionDelay, () async {
@@ -750,7 +795,10 @@ class ClientSessionEngine {
     });
   }
 
-  Future<void> _runElectionPromotion(List<RosterEntry> candidates, int myIndex) async {
+  Future<void> _runElectionPromotion(
+    List<RosterEntry> candidates,
+    int myIndex,
+  ) async {
     _cancelFailoverTimer();
     if (_status == SyncConnectionStatus.connected || _isDisposed) return;
 

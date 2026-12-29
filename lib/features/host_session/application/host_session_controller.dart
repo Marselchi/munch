@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../persistence/session_snapshot_store.dart';
 import '../../../sync/client/client_session_engine.dart';
 import '../../../sync/common/discovery_beacon.dart';
@@ -9,6 +10,7 @@ import '../../../sync/protocol/models.dart';
 import '../../../sync/server/host_session_engine.dart';
 import '../../../sync/server/ws_server.dart';
 import '../../player_session/application/player_session_controller.dart';
+import '../../rules/application/rules_controller.dart';
 
 class HostSessionState {
   final HostSessionEngine engine;
@@ -73,16 +75,32 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
       resumeFromSnapshot: resumeFromSnapshot,
     );
 
+    // Wait for rules to finish loading so rulesHash is always ready on join
+    var rulesState = ref.read(rulesProvider);
+    if (rulesState.isLoading || rulesState.rulesHash.isEmpty) {
+      await ref.read(rulesProvider.notifier).loadRules();
+      rulesState = ref.read(rulesProvider);
+    }
+    if (rulesState.rulesHash.isNotEmpty) {
+      engine.updateRulesOverrides(
+        hash: rulesState.rulesHash,
+        overrides: rulesState.overrides.toJson(),
+        broadcast: false,
+      );
+    }
+
     // Snapshot auto-saving to disk
     engine.onSnapshotChanged = (snapshot) {
       SessionSnapshotStore.saveSnapshot(snapshot);
-      _broadcaster?.updateData(DiscoveryBeaconData(
-        sid: snapshot.sessionId,
-        name: snapshot.name,
-        epoch: snapshot.epoch,
-        ips: state?.hostIps ?? const [],
-        port: state?.port ?? 8787,
-      ));
+      _broadcaster?.updateData(
+        DiscoveryBeaconData(
+          sid: snapshot.sessionId,
+          name: snapshot.name,
+          epoch: snapshot.epoch,
+          ips: state?.hostIps ?? const [],
+          port: state?.port ?? 8787,
+        ),
+      );
     };
 
     // 2. Start WebSocket Server
@@ -99,13 +117,15 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
 
     _broadcaster?.stop();
     final broadcaster = HostBeaconBroadcaster();
-    await broadcaster.start(DiscoveryBeaconData(
-      sid: engine.sessionId,
-      name: engine.sessionName,
-      epoch: engine.snapshot.epoch,
-      ips: ips,
-      port: actualPort,
-    ));
+    await broadcaster.start(
+      DiscoveryBeaconData(
+        sid: engine.sessionId,
+        name: engine.sessionName,
+        epoch: engine.snapshot.epoch,
+        ips: ips,
+        port: actualPort,
+      ),
+    );
     _broadcaster = broadcaster;
     _activeEngine = engine;
     _activeServer = server;
@@ -129,7 +149,9 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
       final hostPlayerId = engine.hostPlayerId;
       final hostPlayer = engine.getPlayer(hostPlayerId);
       final pName = hostPlayer?.name ?? engine.hostPlayerName;
-      final seat = engine.node.seats.where((s) => s.playerId == hostPlayerId).firstOrNull;
+      final seat = engine.node.seats
+          .where((s) => s.playerId == hostPlayerId)
+          .firstOrNull;
       final token = seat?.token;
 
       await _broadcaster?.stop();
@@ -140,13 +162,15 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
       state = null;
 
       if (hostChanged.ips.isNotEmpty) {
-        ref.read(clientSessionProvider.notifier).joinSession(
-          playerName: pName,
-          hostIps: hostChanged.ips,
-          port: hostChanged.port,
-          playerId: hostPlayerId,
-          token: token,
-        );
+        ref
+            .read(clientSessionProvider.notifier)
+            .joinSession(
+              playerName: pName,
+              hostIps: hostChanged.ips,
+              port: hostChanged.port,
+              playerId: hostPlayerId,
+              token: token,
+            );
       }
     };
   }
@@ -159,26 +183,39 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
     if (clientEngine.node == null) return;
     final hostEngine = HostSessionEngine.fromNode(clientEngine.node!, hostRole);
 
+    final rulesState = ref.read(rulesProvider);
+    if (rulesState.rulesHash.isNotEmpty) {
+      hostEngine.updateRulesOverrides(
+        hash: rulesState.rulesHash,
+        overrides: rulesState.overrides.toJson(),
+        broadcast: false,
+      );
+    }
+
     hostEngine.onSnapshotChanged = (snapshot) {
       SessionSnapshotStore.saveSnapshot(snapshot);
-      _broadcaster?.updateData(DiscoveryBeaconData(
-        sid: snapshot.sessionId,
-        name: snapshot.name,
-        epoch: snapshot.epoch,
-        ips: clientEngine.hostIps,
-        port: server.port,
-      ));
+      _broadcaster?.updateData(
+        DiscoveryBeaconData(
+          sid: snapshot.sessionId,
+          name: snapshot.name,
+          epoch: snapshot.epoch,
+          ips: clientEngine.hostIps,
+          port: server.port,
+        ),
+      );
     };
 
     _broadcaster?.stop();
     final broadcaster = HostBeaconBroadcaster();
-    broadcaster.start(DiscoveryBeaconData(
-      sid: hostEngine.sessionId,
-      name: hostEngine.sessionName,
-      epoch: hostEngine.snapshot.epoch,
-      ips: clientEngine.hostIps,
-      port: server.port,
-    ));
+    broadcaster.start(
+      DiscoveryBeaconData(
+        sid: hostEngine.sessionId,
+        name: hostEngine.sessionName,
+        epoch: hostEngine.snapshot.epoch,
+        ips: clientEngine.hostIps,
+        port: server.port,
+      ),
+    );
     _broadcaster = broadcaster;
     _activeEngine = hostEngine;
     _activeServer = server;
@@ -201,7 +238,9 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
       final hostPlayerId = hostEngine.hostPlayerId;
       final hostPlayer = hostEngine.getPlayer(hostPlayerId);
       final pName = hostPlayer?.name ?? hostEngine.hostPlayerName;
-      final seat = hostEngine.node.seats.where((s) => s.playerId == hostPlayerId).firstOrNull;
+      final seat = hostEngine.node.seats
+          .where((s) => s.playerId == hostPlayerId)
+          .firstOrNull;
       final token = seat?.token;
 
       await _broadcaster?.stop();
@@ -212,13 +251,15 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
       state = null;
 
       if (hostChanged.ips.isNotEmpty) {
-        ref.read(clientSessionProvider.notifier).joinSession(
-          playerName: pName,
-          hostIps: hostChanged.ips,
-          port: hostChanged.port,
-          playerId: hostPlayerId,
-          token: token,
-        );
+        ref
+            .read(clientSessionProvider.notifier)
+            .joinSession(
+              playerName: pName,
+              hostIps: hostChanged.ips,
+              port: hostChanged.port,
+              playerId: hostPlayerId,
+              token: token,
+            );
       }
     };
   }
@@ -263,6 +304,18 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
 
   void updateMaxLevel(int maxLevel) {
     state?.engine.updateMaxLevel(maxLevel);
+  }
+
+  void propagateRulesOverrides({
+    required String hash,
+    required Map<String, dynamic> overrides,
+    bool broadcast = true,
+  }) {
+    state?.engine.updateRulesOverrides(
+      hash: hash,
+      overrides: overrides,
+      broadcast: broadcast,
+    );
   }
 
   void approveRequest(String reqId) {
@@ -314,8 +367,8 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
 
 final hostSessionProvider =
     NotifierProvider<HostSessionNotifier, HostSessionState?>(
-  HostSessionNotifier.new,
-);
+      HostSessionNotifier.new,
+    );
 
 // --- Sliced Providers for Granular UI Rebuilds ---
 
@@ -391,6 +444,8 @@ final hostPortProvider = Provider<int>((ref) {
 });
 
 /// Detects if the host is running via hotspot while a VPN tunnel is active.
-final hostHotspotVpnWarningProvider = FutureProvider.autoDispose<bool>((ref) async {
+final hostHotspotVpnWarningProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
   return await HostWebSocketServer.isHotspotWithVpnActive();
 });

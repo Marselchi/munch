@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../sync/common/event_log.dart';
 import '../../../../sync/protocol/models.dart';
@@ -7,11 +8,7 @@ class HistoryRow extends StatelessWidget {
   final HistoryEntry entry;
   final String playerName;
 
-  const HistoryRow({
-    super.key,
-    required this.entry,
-    required this.playerName,
-  });
+  const HistoryRow({super.key, required this.entry, required this.playerName});
 
   String _formatTime(DateTime time) {
     final hour = time.hour.toString().padLeft(2, '0');
@@ -45,7 +42,7 @@ class HistoryRow extends StatelessWidget {
 
     return Card(
       color: isUndone
-          ? AppColors.darkCard.withOpacity(0.4)
+          ? AppColors.darkCard.withValues(alpha: 0.45)
           : AppColors.darkCard,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -57,24 +54,24 @@ class HistoryRow extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isUndone
-                    ? AppColors.textMuted.withOpacity(0.15)
+                    ? AppColors.textMuted.withValues(alpha: 0.14)
                     : (change.delta != null && change.delta! > 0
-                        ? AppColors.accentGreen.withOpacity(0.15)
-                        : AppColors.accentCrimson.withOpacity(0.15)),
+                          ? AppColors.accentGreen.withValues(alpha: 0.14)
+                          : AppColors.accentCrimson.withValues(alpha: 0.14)),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isUndone
                     ? Icons.undo
                     : (change.delta != null && change.delta! > 0
-                        ? Icons.arrow_upward
-                        : Icons.arrow_downward),
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward),
                 size: 20,
                 color: isUndone
                     ? AppColors.textUndone
                     : (change.delta != null && change.delta! > 0
-                        ? AppColors.accentGreen
-                        : AppColors.accentCrimson),
+                          ? AppColors.accentGreen
+                          : AppColors.accentCrimson),
               ),
             ),
             const SizedBox(width: 12),
@@ -85,10 +82,7 @@ class HistoryRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        playerName,
-                        style: textStyle,
-                      ),
+                      Text(playerName, style: textStyle),
                       const SizedBox(width: 8),
                       Text(
                         '$deltaStr → Ур. ${change.newLevel}',
@@ -98,7 +92,9 @@ class HistoryRow extends StatelessWidget {
                           color: isUndone
                               ? AppColors.textUndone
                               : AppColors.primaryGold,
-                          decoration: isUndone ? TextDecoration.lineThrough : null,
+                          decoration: isUndone
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                       ),
                       if (isUndone) ...[
@@ -109,7 +105,9 @@ class HistoryRow extends StatelessWidget {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.accentCrimson.withOpacity(0.2),
+                            color: AppColors.accentCrimson.withValues(
+                              alpha: 0.18,
+                            ),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
@@ -129,7 +127,9 @@ class HistoryRow extends StatelessWidget {
                     '${change.reason.localizedTitle} • $initiatorText',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isUndone ? AppColors.textUndone : AppColors.textSecondary,
+                      color: isUndone
+                          ? AppColors.textUndone
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -138,10 +138,7 @@ class HistoryRow extends StatelessWidget {
             // Timestamp
             Text(
               _formatTime(change.ts),
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
         ),

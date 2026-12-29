@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+
 import '../domain/rules_entities.dart';
 import 'entity_detail_screen.dart';
 import 'widgets/interactive_rule_text.dart';
@@ -26,10 +27,15 @@ class RuleArticleScreen extends StatelessWidget {
         title: Text(title),
         actions: [
           IconButton(
-            icon: const Icon(Icons.table_restaurant, color: AppColors.secondaryAmber),
+            icon: const Icon(
+              Icons.table_restaurant,
+              color: AppColors.secondaryAmber,
+            ),
             tooltip: 'Вернуться к столу',
             onPressed: () {
-              Navigator.of(context).popUntil((route) => route.settings.name == '/table' || route.isFirst);
+              Navigator.of(context).popUntil(
+                (route) => route.settings.name == '/table' || route.isFirst,
+              );
             },
           ),
           IconButton(
@@ -55,18 +61,22 @@ class RuleArticleScreen extends StatelessWidget {
             color: AppColors.darkSurface,
             border: Border(top: BorderSide(color: AppColors.darkCardBorder)),
           ),
-          child: Row(
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 icon: const Icon(Icons.arrow_back, size: 16),
                 label: const Text('Назад'),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
-              const Spacer(),
               ElevatedButton.icon(
                 icon: const Icon(Icons.table_restaurant, size: 16),
                 label: const Text('К столу'),
-                onPressed: () => Navigator.of(context).popUntil((r) => r.settings.name == '/table' || r.isFirst),
+                onPressed: () => Navigator.of(context)
+                    .popUntil((r) => r.settings.name == '/table' || r.isFirst),
               ),
             ],
           ),
@@ -90,9 +100,11 @@ class RuleArticleScreen extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryGold.withOpacity(0.15),
+                        color: AppColors.primaryGold.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.primaryGold.withOpacity(0.4)),
+                        border: Border.all(
+                          color: AppColors.primaryGold.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Text(
                         badge,
@@ -122,7 +134,10 @@ class RuleArticleScreen extends StatelessWidget {
             if (linkedEntity != null) ...[
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.style, color: AppColors.textPrimary),
+                  leading: const Icon(
+                    Icons.style,
+                    color: AppColors.textPrimary,
+                  ),
                   title: Text(
                     linkedEntity!.title,
                     style: const TextStyle(
@@ -137,11 +152,15 @@ class RuleArticleScreen extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textMuted,
+                  ),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => EntityDetailScreen(entity: linkedEntity!),
+                        builder: (_) =>
+                            EntityDetailScreen(entity: linkedEntity!),
                       ),
                     );
                   },

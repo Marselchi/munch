@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/rules_entities.dart';
 import '../../domain/rules_glossary.dart';
 import '../entity_detail_screen.dart';
@@ -23,9 +25,10 @@ class TermDetailModal extends StatelessWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       backgroundColor: AppColors.darkSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => SafeArea(
         top: false,
@@ -89,11 +92,16 @@ class TermDetailModal extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryGold.withOpacity(0.15),
+                        color: AppColors.primaryGold.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.primaryGold.withOpacity(0.4)),
+                        border: Border.all(
+                          color: AppColors.primaryGold.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Text(
                         term.originPack,
@@ -128,7 +136,11 @@ class TermDetailModal extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, size: 20, color: AppColors.textMuted),
+                icon: const Icon(
+                  Icons.close,
+                  size: 20,
+                  color: AppColors.textMuted,
+                ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -163,7 +175,10 @@ class TermDetailModal extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryGold,
                   foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -185,19 +200,21 @@ class TermDetailModal extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
+                  final entity = matchedEntity;
+                  final block = matchedBlock;
                   Navigator.of(context).pop(); // Close sheet first
-                  if (matchedEntity != null) {
+                  if (entity != null) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => EntityDetailScreen(entity: matchedEntity!),
+                        builder: (_) => EntityDetailScreen(entity: entity),
                       ),
                     );
-                  } else if (matchedBlock != null) {
+                  } else if (block != null) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => RuleArticleScreen(
-                          title: matchedBlock!.title,
-                          content: matchedBlock!.text,
+                          title: block.title,
+                          content: block.text,
                           badge: term.originPack,
                         ),
                       ),

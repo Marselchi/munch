@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/animated_stat_text.dart';
 import '../../../../sync/protocol/models.dart';
 import 'gear_stepper.dart';
 import 'trait_tooltip_chip.dart';
@@ -25,75 +27,80 @@ class PlayerPowerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 4,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.primaryGold, width: 2),
+        side: BorderSide(
+          color: AppColors.primaryGold.withValues(alpha: 0.6),
+          width: 1.2,
+        ),
       ),
       color: AppColors.darkCard,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             // Header with Name & Total Power
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'ВАШ ПЕРСОНАЖ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryGold,
-                        letterSpacing: 1,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'ВАШ ПЕРСОНАЖ',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryGold,
+                          letterSpacing: 1,
+                        ),
                       ),
-                    ),
-                    Text(
-                      player.name,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE65100), Color(0xFFFFB74D)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryGold.withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                      Text(
+                        player.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryGold.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.primaryGold.withValues(alpha: 0.55),
+                      width: 1.2,
+                    ),
                   ),
                   child: Column(
                     children: [
                       const Text(
                         'СИЛА',
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: AppColors.primaryGold,
                         ),
                       ),
-                      Text(
-                        '${player.totalPower}',
+                      AnimatedStatText(
+                        value: player.totalPower,
                         style: const TextStyle(
                           fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.primaryGold,
                         ),
                       ),
                     ],
@@ -126,11 +133,11 @@ class PlayerPowerCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          '${player.level}',
+                        AnimatedStatText(
+                          value: player.level,
                           style: const TextStyle(
                             fontSize: 34,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -157,26 +164,44 @@ class PlayerPowerCard extends StatelessWidget {
                       : AppColors.primaryGold,
                   foregroundColor: isPendingRequest
                       ? AppColors.secondaryAmber
-                      : Colors.black,
+                      : const Color(0xFF14161B),
+                  disabledBackgroundColor: AppColors.darkSurface,
+                  disabledForegroundColor: AppColors.secondaryAmber,
                   side: isPendingRequest
-                      ? const BorderSide(color: AppColors.secondaryAmber)
+                      ? BorderSide(
+                          color: AppColors.secondaryAmber.withValues(
+                            alpha: 0.7,
+                          ),
+                        )
                       : null,
                 ),
                 onPressed: isPendingRequest ? null : onRequestLevel,
-                icon: isPendingRequest
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.secondaryAmber,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: isPendingRequest
+                      ? const SizedBox(
+                          key: ValueKey('pending'),
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.secondaryAmber,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.arrow_upward,
+                          key: ValueKey('idle'),
+                          size: 18,
                         ),
-                      )
-                    : const Icon(Icons.arrow_upward),
-                label: Text(
-                  isPendingRequest
-                      ? 'Ожидание ответа ведущего…'
-                      : 'Запросить изменение уровня',
+                ),
+                label: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Text(
+                    isPendingRequest
+                        ? 'Ожидание ответа ведущего…'
+                        : 'Запросить изменение уровня',
+                    key: ValueKey(isPendingRequest),
+                  ),
                 ),
               ),
             ),
@@ -193,7 +218,10 @@ class PlayerPowerCard extends StatelessWidget {
                   if (onEditTraits != null)
                     ActionChip(
                       avatar: const Icon(Icons.add, size: 14),
-                      label: const Text('Класс/Раса', style: TextStyle(fontSize: 12)),
+                      label: const Text(
+                        'Класс/Раса',
+                        style: TextStyle(fontSize: 12),
+                      ),
                       onPressed: onEditTraits,
                       backgroundColor: AppColors.darkSurface,
                       side: const BorderSide(color: AppColors.primaryGold),

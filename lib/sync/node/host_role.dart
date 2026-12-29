@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../protocol/envelope.dart';
 import '../protocol/messages.dart';
@@ -35,6 +37,7 @@ class JoinApprovalRequest {
   final WebSocketChannel channel;
   final List<String> listenIps;
   final int? listenPort;
+  final String? rulesHash;
   final DateTime requestedAt;
 
   JoinApprovalRequest({
@@ -43,6 +46,7 @@ class JoinApprovalRequest {
     required this.channel,
     this.listenIps = const [],
     this.listenPort,
+    this.rulesHash,
     DateTime? requestedAt,
   }) : requestedAt = requestedAt ?? DateTime.now();
 }
@@ -54,6 +58,8 @@ class HostRole {
   final ConnectionRegistry registry = ConnectionRegistry();
 
   bool requireJoinApproval = false;
+  String rulesHash = '';
+  Map<String, dynamic> rulesOverrides = const {};
   final Map<String, PendingLevelRequest> _pendingRequests = {};
   final Map<String, JoinApprovalRequest> _joinApprovals = {};
 
@@ -68,7 +74,8 @@ class HostRole {
 
   SessionNode get node {
     final n = _node;
-    if (n == null) throw StateError('HostRole is not attached to a SessionNode');
+    if (n == null)
+      throw StateError('HostRole is not attached to a SessionNode');
     return n;
   }
 
@@ -89,7 +96,9 @@ class HostRole {
   void _reassignLocalPlayers() {
     if (_node == null) return;
     final remapped = _node!.players.map((p) {
-      if (p.ownerId != null && p.ownerId != _node!.hostPlayerId && p.id != _node!.hostPlayerId) {
+      if (p.ownerId != null &&
+          p.ownerId != _node!.hostPlayerId &&
+          p.id != _node!.hostPlayerId) {
         return p.copyWith(ownerId: _node!.hostPlayerId);
       }
       return p;
@@ -128,7 +137,6 @@ class HostRole {
     registry.onPlayerWatchdogDisconnected = (playerId) {
       _node?.onStateUpdated?.call();
     };
-
   }
 
   void _stopTimers() {
@@ -155,7 +163,10 @@ class HostRole {
       newLevel += delta;
     }
 
-    final clamped = newLevel.clamp(AppConstants.minLevel, node.settings.maxLevel);
+    final clamped = newLevel.clamp(
+      AppConstants.minLevel,
+      node.settings.maxLevel,
+    );
     if (clamped == player.level) {
       return false; // No-op boundary
     }
@@ -246,6 +257,32 @@ class HostRole {
     _scheduleSnapshotSave();
   }
 
+  void updateRulesOverrides({
+    required String hash,
+    required Map<String, dynamic> overrides,
+    bool broadcast = true,
+  }) {
+    rulesHash = hash;
+    rulesOverrides = overrides;
+    if (broadcast && _node != null) {
+      _broadcastEnvelope(
+        MessageType.rulesSync,
+        RulesSyncMsg(hash: hash, overrides: overrides).toJson(),
+      );
+    }
+  }
+
+  void _maybeSendRulesSync(WebSocketChannel channel, String? clientRulesHash) {
+    if (rulesHash.isEmpty) return;
+    if (clientRulesHash == rulesHash) return;
+    if (clientRulesHash == null && rulesOverrides.isEmpty) return;
+    _sendDirect(
+      channel,
+      MessageType.rulesSync,
+      RulesSyncMsg(hash: rulesHash, overrides: rulesOverrides).toJson(),
+    );
+  }
+
   void updateMaxLevel(int newMaxLevel) {
     final clamped = newMaxLevel.clamp(
       AppConstants.minLevel,
@@ -269,7 +306,9 @@ class HostRole {
 
   Player addLocalPlayer(String rawName) {
     final uniqueName = _resolveUniqueName(
-      rawName.trim().isEmpty ? 'Игрок ${node.players.length + 1}' : rawName.trim(),
+      rawName.trim().isEmpty
+          ? 'Игрок ${node.players.length + 1}'
+          : rawName.trim(),
     );
     final playerId = const Uuid().v4();
 
@@ -300,10 +339,14 @@ class HostRole {
     if (player == null) return;
 
     registry.remove(playerId);
-    final updatedSeats = node.seats.where((s) => s.playerId != playerId).toList();
+    final updatedSeats = node.seats
+        .where((s) => s.playerId != playerId)
+        .toList();
     node.updateSeats(updatedSeats);
 
-    final remainingRoster = node.roster.where((r) => r.playerId != playerId).toList();
+    final remainingRoster = node.roster
+        .where((r) => r.playerId != playerId)
+        .toList();
     node.updateRoster(remainingRoster);
     _broadcastEnvelope(
       MessageType.rosterUpdate,
@@ -327,7 +370,9 @@ class HostRole {
   /// Updates host's IP and port in the roster and broadcasts roster update.
   void updateHostNetworkInfo(List<String> ips, int port) {
     if (_node == null) return;
-    final other = node.roster.where((r) => r.playerId != node.hostPlayerId).toList();
+    final other = node.roster
+        .where((r) => r.playerId != node.hostPlayerId)
+        .toList();
     final hostEntry = RosterEntry(
       playerId: node.hostPlayerId,
       ips: ips,
@@ -375,7 +420,11 @@ class HostRole {
       targetPlayerId: targetPlayerId,
       seats: node.seats,
     );
-    _sendToPlayer(targetPlayerId, MessageType.hostTransfer, transferMsg.toJson());
+    _sendToPlayer(
+      targetPlayerId,
+      MessageType.hostTransfer,
+      transferMsg.toJson(),
+    );
   }
 
   /// Broadcasts HostChanged to all connected clients and applies it locally.
@@ -436,7 +485,11 @@ class HostRole {
     if (req == null) return;
 
     final denied = LevelRequestDenied(reqId: reqId, message: message);
-    _sendToPlayer(req.playerId, MessageType.levelRequestDenied, denied.toJson());
+    _sendToPlayer(
+      req.playerId,
+      MessageType.levelRequestDenied,
+      denied.toJson(),
+    );
     node.onStateUpdated?.call();
   }
 
@@ -482,13 +535,15 @@ class HostRole {
       final isDisconnected = conn == null || !conn.isConnected;
 
       if (isLocal || isDisconnected) {
-        result.add(ClaimableSeat(
-          playerId: player.id,
-          name: player.name,
-          level: player.level,
-          gearPower: player.gearPower,
-          isLocal: isLocal,
-        ));
+        result.add(
+          ClaimableSeat(
+            playerId: player.id,
+            name: player.name,
+            level: player.level,
+            gearPower: player.gearPower,
+            isLocal: isLocal,
+          ),
+        );
       }
     }
     return result;
@@ -509,15 +564,21 @@ class HostRole {
 
       // Epoch fencing: if a message from another host with higher epoch is received, demote
       if (_node != null && envelope.epoch > node.epoch) {
-        onHostDemoted?.call(HostChanged(
-          seq: node.currentSeq,
-          eventId: envelope.id,
-          ts: DateTime.fromMillisecondsSinceEpoch(envelope.ts),
-          epoch: envelope.epoch,
-          newHostPlayerId: envelope.data['newHostPlayerId'] as String? ?? '',
-          ips: (envelope.data['ips'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
-          port: envelope.data['port'] as int? ?? AppConstants.defaultPort,
-        ));
+        onHostDemoted?.call(
+          HostChanged(
+            seq: node.currentSeq,
+            eventId: envelope.id,
+            ts: DateTime.fromMillisecondsSinceEpoch(envelope.ts),
+            epoch: envelope.epoch,
+            newHostPlayerId: envelope.data['newHostPlayerId'] as String? ?? '',
+            ips:
+                (envelope.data['ips'] as List<dynamic>?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                const [],
+            port: envelope.data['port'] as int? ?? AppConstants.defaultPort,
+          ),
+        );
         return;
       }
 
@@ -540,10 +601,7 @@ class HostRole {
           );
           break;
         case MessageType.seatClaimRequest:
-          _handleSeatClaim(
-            channel,
-            SeatClaimRequest.fromJson(envelope.data),
-          );
+          _handleSeatClaim(channel, SeatClaimRequest.fromJson(envelope.data));
           break;
         case MessageType.syncPush:
           _handleSyncPush(channel, SyncPushMsg.fromJson(envelope.data));
@@ -551,15 +609,24 @@ class HostRole {
         case MessageType.hostChanged:
           final newEpoch = envelope.data['epoch'] as int? ?? 0;
           if (_node != null && newEpoch > node.epoch) {
-            onHostDemoted?.call(HostChanged(
-              seq: envelope.data['seq'] as int? ?? node.currentSeq,
-              eventId: envelope.data['eventId'] as String? ?? envelope.id,
-              ts: DateTime.fromMillisecondsSinceEpoch(envelope.data['ts'] as int? ?? envelope.ts),
-              epoch: newEpoch,
-              newHostPlayerId: envelope.data['newHostPlayerId'] as String? ?? '',
-              ips: (envelope.data['ips'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [],
-              port: envelope.data['port'] as int? ?? AppConstants.defaultPort,
-            ));
+            onHostDemoted?.call(
+              HostChanged(
+                seq: envelope.data['seq'] as int? ?? node.currentSeq,
+                eventId: envelope.data['eventId'] as String? ?? envelope.id,
+                ts: DateTime.fromMillisecondsSinceEpoch(
+                  envelope.data['ts'] as int? ?? envelope.ts,
+                ),
+                epoch: newEpoch,
+                newHostPlayerId:
+                    envelope.data['newHostPlayerId'] as String? ?? '',
+                ips:
+                    (envelope.data['ips'] as List<dynamic>?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    const [],
+                port: envelope.data['port'] as int? ?? AppConstants.defaultPort,
+              ),
+            );
           }
           break;
         case MessageType.heartbeatPing:
@@ -568,7 +635,10 @@ class HostRole {
         case MessageType.levelRequest:
           final sender = _findSender(channel);
           if (sender != null) {
-            handleLevelRequest(sender.playerId, LevelRequest.fromJson(envelope.data));
+            handleLevelRequest(
+              sender.playerId,
+              LevelRequest.fromJson(envelope.data),
+            );
           }
           break;
         case MessageType.gearUpdate:
@@ -649,6 +719,7 @@ class HostRole {
         channel: channel,
         listenIps: req.listenIps,
         listenPort: req.listenPort,
+        rulesHash: req.rulesHash,
       );
       _sendReject(
         channel,
@@ -659,7 +730,13 @@ class HostRole {
       return;
     }
 
-    _completeJoin(channel, req.name, req.listenIps, req.listenPort);
+    _completeJoin(
+      channel,
+      req.name,
+      req.listenIps,
+      req.listenPort,
+      req.rulesHash,
+    );
   }
 
   void approveJoinRequest(String reqId) {
@@ -670,6 +747,7 @@ class HostRole {
       approval.name,
       approval.listenIps,
       approval.listenPort,
+      approval.rulesHash,
     );
   }
 
@@ -689,6 +767,7 @@ class HostRole {
     String rawName, [
     List<String> listenIps = const [],
     int? listenPort,
+    String? clientRulesHash,
   ]) {
     final uniqueName = _resolveUniqueName(rawName);
     final playerId = const Uuid().v4();
@@ -734,9 +813,11 @@ class HostRole {
       playerId: playerId,
       token: token,
       snapshot: node.snapshot,
+      rulesHash: rulesHash.isNotEmpty ? rulesHash : null,
     );
 
     _sendDirect(channel, MessageType.joinAccept, accept.toJson());
+    _maybeSendRulesSync(channel, clientRulesHash);
     _broadcastEnvelope(
       MessageType.playerJoined,
       joinEvent.toJson(),
@@ -803,6 +884,7 @@ class HostRole {
       MessageType.rosterUpdate,
       RosterUpdateMsg(roster: node.roster).toJson(),
     );
+    _maybeSendRulesSync(channel, req.rulesHash);
 
     node.onStateUpdated?.call();
   }
@@ -903,11 +985,20 @@ class HostRole {
 
     // Mint a new token and invalidate any prior token
     final newToken = const Uuid().v4().replaceAll('-', '');
-    final otherSeats = node.seats.where((s) => s.playerId != req.playerId).toList();
-    node.updateSeats([...otherSeats, Seat(playerId: req.playerId, token: newToken)]);
+    final otherSeats = node.seats
+        .where((s) => s.playerId != req.playerId)
+        .toList();
+    node.updateSeats([
+      ...otherSeats,
+      Seat(playerId: req.playerId, token: newToken),
+    ]);
 
     // Bind connection to seat
-    registry.register(playerId: req.playerId, token: newToken, channel: channel);
+    registry.register(
+      playerId: req.playerId,
+      token: newToken,
+      channel: channel,
+    );
 
     // Update roster entry with client IP / port
     final existingRanks = node.roster.map((r) => r.rank).toSet();
@@ -915,20 +1006,28 @@ class HostRole {
     while (existingRanks.contains(nextRank)) {
       nextRank++;
     }
-    final existingEntry = node.roster.where((r) => r.playerId == req.playerId).firstOrNull;
-    final otherRoster = node.roster.where((r) => r.playerId != req.playerId).toList();
+    final existingEntry = node.roster
+        .where((r) => r.playerId == req.playerId)
+        .firstOrNull;
+    final otherRoster = node.roster
+        .where((r) => r.playerId != req.playerId)
+        .toList();
     node.updateRoster([
       ...otherRoster,
       RosterEntry(
         playerId: req.playerId,
-        ips: req.listenIps.isNotEmpty ? req.listenIps : (existingEntry?.ips ?? const []),
+        ips: req.listenIps.isNotEmpty
+            ? req.listenIps
+            : (existingEntry?.ips ?? const []),
         port: req.listenPort ?? existingEntry?.port ?? AppConstants.defaultPort,
         rank: existingEntry?.rank ?? nextRank,
       ),
     ]);
 
     // If a new name is specified, update it
-    if (req.newName != null && req.newName!.trim().isNotEmpty && req.newName!.trim() != player.name) {
+    if (req.newName != null &&
+        req.newName!.trim().isNotEmpty &&
+        req.newName!.trim() != player.name) {
       final resolvedName = _resolveUniqueName(req.newName!.trim());
       final updateEvent = PlayerUpdated(
         seq: node.currentSeq + 1,
@@ -958,8 +1057,10 @@ class HostRole {
       playerId: req.playerId,
       token: newToken,
       snapshot: node.snapshot,
+      rulesHash: rulesHash.isNotEmpty ? rulesHash : null,
     );
     _sendDirect(channel, MessageType.joinAccept, accept.toJson());
+    _maybeSendRulesSync(channel, req.rulesHash);
 
     _broadcastEnvelope(
       MessageType.seatClaimed,

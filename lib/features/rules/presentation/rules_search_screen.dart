@@ -1,13 +1,15 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
 import 'package:munchkin_companion/core/utils/debouncer.dart';
 import 'package:munchkin_companion/core/widgets/empty_state.dart';
+
 import '../application/rules_controller.dart';
-import '../domain/rules_category.dart';
 import '../domain/rules_entities.dart';
+import 'card_editor_screen.dart';
 import 'entity_detail_screen.dart';
 import 'rule_article_screen.dart';
 import 'rules_settings_screen.dart';
@@ -57,9 +59,6 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      if (mounted) setState(() {});
-    });
     _expansionScrollController.addListener(_onExpansionScroll);
     _entityScrollController.addListener(_onEntityScroll);
     _searchController.text = '';
@@ -123,18 +122,18 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
       'exp3' => 'Манчкин 3: Клирические ошибки',
       'exp4' => 'Манчкин 4: Тяга к коняге',
       'exp5' => 'Манчкин 5: Следопуты',
-      'exp6' => 'Манчкин 6: Безбашенные подземелья',
+      'exp6' => 'Манчкин 6: Безбашенные подземелья & 6.5',
       'exp7' => 'Манчкин 7: Двуручный чит',
       'exp8' => 'Манчкин 8: В хвост и в гриву',
       'exp9' => 'Манчкин 9: Пранк юрского периода',
-      'exp10' => 'Манчкин 10: Искривление времени',
+      'exp10' => 'Манчкин 10: Искривляние времени',
       'm2e' => 'Манчкин 2.0',
       'pathfinder' => 'Манчкин Pathfinder',
       'apocalypse' => 'Манчкин Апокалипсис',
       'cthulhu' => 'Манчкин Ктулху',
       'zombies' => 'Манчкин Зомби',
       'booty' => 'Пиратский Манчкин',
-      'super' => 'Супер Манчкин',
+      'super' => 'Супер Манчкин 1 & 2',
       'star' => 'Звёздный Манчкин',
       'good_bad' => 'Хороший, плохой, Манчкин',
       'bites' => 'Вампирский Манчкин',
@@ -178,7 +177,10 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
     return block.setId != 'core' && block.setId != 'm2e';
   }
 
-  List<RuleBlock> _filterExpansionBlocks(List<RuleBlock> allBlocks, String query) {
+  List<RuleBlock> _filterExpansionBlocks(
+    List<RuleBlock> allBlocks,
+    String query,
+  ) {
     final expBlocks = allBlocks.where(_isExpansionBlock).toList();
     final q = query.trim().toLowerCase();
 
@@ -190,7 +192,11 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
         if (!b.setId.startsWith('exp')) return false;
       } else if (_expansionFilter == 'spinoffs') {
         // Pathfinder, Apocalypse, Cthulhu, Zombies, Booty, Star, Super, Good/Bad, Bites, Fu
-        if (b.setId.startsWith('exp') || b.setId == 'core' || b.setId == 'm2e') return false;
+        if (b.setId.startsWith('exp') ||
+            b.setId == 'core' ||
+            b.setId == 'm2e') {
+          return false;
+        }
       }
 
       // 2. Search query
@@ -226,12 +232,16 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
       if (e.aliases.any((a) => a.toLowerCase().contains(q))) return true;
       if (getSetBadge(e.setId).toLowerCase().contains(q)) return true;
       for (final s in e.ruleSections) {
-        if (s.heading != null && s.heading!.toLowerCase().contains(q)) return true;
+        if (s.heading != null && s.heading!.toLowerCase().contains(q)) {
+          return true;
+        }
         if (s.text.toLowerCase().contains(q)) return true;
       }
       if (e.epic != null) {
         for (final s in e.epic!.ruleSections) {
-          if (s.heading != null && s.heading!.toLowerCase().contains(q)) return true;
+          if (s.heading != null && s.heading!.toLowerCase().contains(q)) {
+            return true;
+          }
           if (s.text.toLowerCase().contains(q)) return true;
         }
       }
@@ -254,7 +264,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
   @override
   Widget build(BuildContext context) {
     final rulesState = ref.watch(rulesProvider);
-    final allRuleBlocks = rulesState.bundles.expand((b) => b.ruleBlocks).toList();
+    final allRuleBlocks = rulesState.bundles
+        .expand((b) => b.ruleBlocks)
+        .toList();
     final allEntities = rulesState.bundles.expand((b) => b.entities).toList();
     final query = _searchController.text.trim();
 
@@ -271,11 +283,25 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
         title: const Text('Справочник правил'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.table_restaurant, color: AppColors.secondaryAmber),
+            icon: const Icon(Icons.add_card_outlined, size: 22),
+            tooltip: 'Добавить карту (в т.ч. Манчкин 2.0 / OCR)',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CardEditorScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.table_restaurant,
+              color: AppColors.secondaryAmber,
+            ),
             tooltip: 'Вернуться к столу',
             onPressed: () {
               ref.read(rulesProvider.notifier).search('');
-              Navigator.of(context).popUntil((route) => route.settings.name == '/table' || route.isFirst);
+              Navigator.of(context).popUntil(
+                (route) => route.settings.name == '/table' || route.isFirst,
+              );
             },
           ),
           IconButton(
@@ -299,10 +325,16 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
                 hintText: 'Поиск по правилам, дополнениям, картам…',
-                prefixIcon: const Icon(Icons.search, color: AppColors.primaryGold),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.primaryGold,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: AppColors.textMuted),
+                        icon: const Icon(
+                          Icons.clear,
+                          color: AppColors.textMuted,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           _onSearchChanged('');
@@ -314,40 +346,64 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
           ),
 
           // "Did you mean" typo chip
-          if (rulesState.searchResults.didYouMeanSuggestion != null && query.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              child: Row(
-                children: [
-                  const Text(
-                    'Возможно, вы искали: ',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                  ),
-                  ActionChip(
-                    label: Text(
-                      rulesState.searchResults.didYouMeanSuggestion!,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryGold,
-                      ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child:
+                (rulesState.searchResults.didYouMeanSuggestion != null &&
+                    query.isNotEmpty)
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 2,
                     ),
-                    backgroundColor: AppColors.darkCard,
-                    side: const BorderSide(color: AppColors.primaryGold),
-                    onPressed: () {
-                      _searchController.text = rulesState.searchResults.didYouMeanSuggestion!;
-                      _onSearchChanged(rulesState.searchResults.didYouMeanSuggestion!);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Возможно, вы искали: ',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Flexible(
+                          child: ActionChip(
+                            label: Text(
+                              rulesState.searchResults.didYouMeanSuggestion!,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryGold,
+                              ),
+                            ),
+                            backgroundColor: AppColors.darkCard,
+                            side: const BorderSide(
+                              color: AppColors.primaryGold,
+                            ),
+                            onPressed: () {
+                              _searchController.text = rulesState
+                                  .searchResults
+                                  .didYouMeanSuggestion!;
+                              _onSearchChanged(
+                                rulesState.searchResults.didYouMeanSuggestion!,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
 
           // Tab Bar
           Container(
             decoration: const BoxDecoration(
               color: AppColors.darkSurface,
-              border: Border(bottom: BorderSide(color: AppColors.darkCardBorder, width: 1)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.darkCardBorder, width: 1),
+              ),
             ),
             child: TabBar(
               controller: _tabController,
@@ -376,13 +432,28 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                     controller: _tabController,
                     children: [
                       // Tab 1: Rules of expansions & setup
-                      _buildExpansionsTab(filteredExpBlocks, query, entCount, coreCount),
+                      _buildExpansionsTab(
+                        filteredExpBlocks,
+                        query,
+                        entCount,
+                        coreCount,
+                      ),
 
                       // Tab 2: Entities & classes
-                      _buildEntitiesTab(filteredEntities, query, expCount, coreCount),
+                      _buildEntitiesTab(
+                        filteredEntities,
+                        query,
+                        expCount,
+                        coreCount,
+                      ),
 
                       // Tab 3: Core rules
-                      _buildCoreRulesTab(filteredCoreBlocks, query, expCount, entCount),
+                      _buildCoreRulesTab(
+                        filteredCoreBlocks,
+                        query,
+                        expCount,
+                        entCount,
+                      ),
                     ],
                   ),
           ),
@@ -428,7 +499,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                     f.$2,
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: isSelected ? Colors.black : AppColors.textPrimary,
                     ),
                   ),
@@ -436,7 +509,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                   selectedColor: AppColors.primaryGold,
                   backgroundColor: AppColors.darkCard,
                   side: BorderSide(
-                    color: isSelected ? AppColors.primaryGold : AppColors.darkCardBorder,
+                    color: isSelected
+                        ? AppColors.primaryGold
+                        : AppColors.darkCardBorder,
                   ),
                   onSelected: (val) {
                     setState(() {
@@ -456,10 +531,14 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
               ? _buildCrossTabEmptyState(
                   currentTabName: 'в правилах дополнений',
                   query: query,
-                  altTabIdx: otherEntitiesCount > 0 ? 1 : (otherCoreCount > 0 ? 2 : -1),
+                  altTabIdx: otherEntitiesCount > 0
+                      ? 1
+                      : (otherCoreCount > 0 ? 2 : -1),
                   altTabName: otherEntitiesCount > 0
                       ? '«Классы и расы» ($otherEntitiesCount)'
-                      : (otherCoreCount > 0 ? '«Базовые правила» ($otherCoreCount)' : null),
+                      : (otherCoreCount > 0
+                            ? '«Базовые правила» ($otherCoreCount)'
+                            : null),
                 )
               : ListView.builder(
                   controller: _expansionScrollController,
@@ -483,7 +562,8 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                     final setBadge = getSetBadge(block.setId);
                     final setColor = getSetColor(block.setId);
                     final isSetup = _isSetupOrActivationBlock(block);
-                    final isMustRead = block.id == 'guide.must_read.all_expansions';
+                    final isMustRead =
+                        block.id == 'guide.must_read.all_expansions';
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -501,7 +581,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                           _openRuleArticle(
                             title: block.title,
                             content: block.text,
-                            badge: isMustRead ? 'Ключевое руководство' : setBadge,
+                            badge: isMustRead
+                                ? 'Ключевое руководство'
+                                : setBadge,
                           );
                         },
                         borderRadius: BorderRadius.circular(14),
@@ -511,76 +593,121 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (isMustRead) ...[
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primaryGold.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: AppColors.primaryGold),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.star, size: 12, color: AppColors.primaryGold),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            'ГЛАВНОЕ РУКОВОДСТВО',
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.primaryGold,
+                                  Expanded(
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 6,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        if (isMustRead)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryGold
+                                                  .withValues(alpha: 0.16),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: AppColors.primaryGold
+                                                    .withValues(alpha: 0.7),
+                                              ),
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.star,
+                                                  size: 12,
+                                                  color: AppColors.primaryGold,
+                                                ),
+                                                SizedBox(width: 4),
+                                                Text(
+                                                  'ГЛАВНОЕ РУКОВОДСТВО',
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.bold,
+                                                    color:
+                                                        AppColors.primaryGold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        else
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: setColor.withValues(
+                                                alpha: 0.16,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: setColor.withValues(
+                                                  alpha: 0.42,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              setBadge,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: setColor,
+                                              ),
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  ] else ...[
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: setColor.withOpacity(0.18),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: setColor.withOpacity(0.45)),
-                                      ),
-                                      child: Text(
-                                        setBadge,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: setColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  if (isSetup && !isMustRead) ...[
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.secondaryAmber.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: AppColors.secondaryAmber.withOpacity(0.5)),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.bolt, size: 11, color: AppColors.secondaryAmber),
-                                          SizedBox(width: 3),
-                                          Text(
-                                            'СТАРТ И МЕХАНИКА',
-                                            style: TextStyle(
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.secondaryAmber,
+                                        if (isSetup && !isMustRead)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.secondaryAmber
+                                                  .withValues(alpha: 0.16),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: AppColors.secondaryAmber
+                                                    .withValues(alpha: 0.45),
+                                              ),
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.bolt,
+                                                  size: 11,
+                                                  color:
+                                                      AppColors.secondaryAmber,
+                                                ),
+                                                SizedBox(width: 3),
+                                                Text(
+                                                  'СТАРТ И МЕХАНИКА',
+                                                  style: TextStyle(
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors
+                                                        .secondaryAmber,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                  const Spacer(),
+                                  ),
+                                  const SizedBox(width: 8),
                                   const Icon(
                                     Icons.chevron_right,
                                     size: 18,
@@ -594,7 +721,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                 style: TextStyle(
                                   fontSize: isMustRead ? 16.5 : 15.5,
                                   fontWeight: FontWeight.bold,
-                                  color: isMustRead ? AppColors.primaryGold : AppColors.textPrimary,
+                                  color: isMustRead
+                                      ? AppColors.primaryGold
+                                      : AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -630,7 +759,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
       ('all', 'Все', Icons.apps),
       ('class', 'Классы', Icons.shield),
       ('race', 'Расы', Icons.groups),
-      ('enhancer', 'Усилители рас', Icons.auto_awesome),
+      ('enhancer', 'Усилители рас/классов', Icons.auto_awesome),
       ('faction', 'Фракции (Pathfinder)', Icons.flag),
       ('mojo', 'Моджо', Icons.science),
       ('power', 'Силы', Icons.flash_on),
@@ -662,7 +791,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                     f.$2,
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: isSelected ? Colors.black : AppColors.textPrimary,
                     ),
                   ),
@@ -670,7 +801,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                   selectedColor: AppColors.primaryGold,
                   backgroundColor: AppColors.darkCard,
                   side: BorderSide(
-                    color: isSelected ? AppColors.primaryGold : AppColors.darkCardBorder,
+                    color: isSelected
+                        ? AppColors.primaryGold
+                        : AppColors.darkCardBorder,
                   ),
                   onSelected: (val) {
                     setState(() {
@@ -690,10 +823,14 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
               ? _buildCrossTabEmptyState(
                   currentTabName: 'в классах и особенностях',
                   query: query,
-                  altTabIdx: otherExpCount > 0 ? 0 : (otherCoreCount > 0 ? 2 : -1),
+                  altTabIdx: otherExpCount > 0
+                      ? 0
+                      : (otherCoreCount > 0 ? 2 : -1),
                   altTabName: otherExpCount > 0
                       ? '«Правила дополнений» ($otherExpCount)'
-                      : (otherCoreCount > 0 ? '«Базовые правила» ($otherCoreCount)' : null),
+                      : (otherCoreCount > 0
+                            ? '«Базовые правила» ($otherCoreCount)'
+                            : null),
                 )
               : ListView.builder(
                   controller: _entityScrollController,
@@ -741,10 +878,14 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
               ? _buildCrossTabEmptyState(
                   currentTabName: 'в базовых правилах',
                   query: query,
-                  altTabIdx: otherExpCount > 0 ? 0 : (otherEntCount > 0 ? 1 : -1),
+                  altTabIdx: otherExpCount > 0
+                      ? 0
+                      : (otherEntCount > 0 ? 1 : -1),
                   altTabName: otherExpCount > 0
                       ? '«Правила дополнений» ($otherExpCount)'
-                      : (otherEntCount > 0 ? '«Классы и расы» ($otherEntCount)' : null),
+                      : (otherEntCount > 0
+                            ? '«Классы и расы» ($otherEntCount)'
+                            : null),
                 )
               : ListView.builder(
                   controller: _coreScrollController,
@@ -773,14 +914,23 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                               Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: (isM2e ? const Color(0xFF42A5F5) : AppColors.secondaryAmber)
-                                          .withOpacity(0.18),
+                                      color:
+                                          (isM2e
+                                                  ? const Color(0xFF42A5F5)
+                                                  : AppColors.secondaryAmber)
+                                              .withValues(alpha: 0.16),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: (isM2e ? const Color(0xFF42A5F5) : AppColors.secondaryAmber)
-                                            .withOpacity(0.4),
+                                        color:
+                                            (isM2e
+                                                    ? const Color(0xFF42A5F5)
+                                                    : AppColors.secondaryAmber)
+                                                .withValues(alpha: 0.4),
                                       ),
                                     ),
                                     child: Text(
@@ -788,12 +938,18 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: isM2e ? const Color(0xFF42A5F5) : AppColors.secondaryAmber,
+                                        color: isM2e
+                                            ? const Color(0xFF42A5F5)
+                                            : AppColors.secondaryAmber,
                                       ),
                                     ),
                                   ),
                                   const Spacer(),
-                                  const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
+                                  const Icon(
+                                    Icons.chevron_right,
+                                    size: 18,
+                                    color: AppColors.textMuted,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 8),
@@ -853,7 +1009,11 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
             Text(
               'Ничего не найдено $currentTabName',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -897,9 +1057,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
 
   void _openDetail(RuleEntity entity) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => EntityDetailScreen(entity: entity),
-      ),
+      MaterialPageRoute(builder: (_) => EntityDetailScreen(entity: entity)),
     );
   }
 }

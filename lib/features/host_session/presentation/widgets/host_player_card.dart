@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/anchored_menu.dart';
+import '../../../../core/widgets/animated_stat_text.dart';
 import '../../../../sync/protocol/models.dart';
+
 import 'package:munchkin_companion/features/player_session/presentation/widgets/trait_tooltip_chip.dart';
+
 import 'level_change_sheet.dart';
 
 class HostPlayerCard extends StatelessWidget {
@@ -9,11 +15,8 @@ class HostPlayerCard extends StatelessWidget {
   final bool isHostPlayer;
   final bool isDisconnected;
   final int maxLevel;
-  final void Function({
-    int? delta,
-    int? setValue,
-    required LevelReason reason,
-  }) onApplyLevelChange;
+  final void Function({int? delta, int? setValue, required LevelReason reason})
+  onApplyLevelChange;
   final void Function(int newGear) onUpdateGear;
   final VoidCallback? onEditTraits;
   final VoidCallback? onKickPlayer;
@@ -52,358 +55,419 @@ class HostPlayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarColor = _getAvatarColor(player.id);
-    final cardColor = isDisconnected
-        ? AppColors.darkCard.withOpacity(0.5)
-        : AppColors.darkCard;
 
-    return Card(
-      color: cardColor,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Row: Avatar, Name, Host badge, Kick
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: avatarColor,
-                  radius: 18,
-                  child: Text(
-                    player.name.isNotEmpty ? player.name[0].toUpperCase() : '?',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 220),
+      opacity: isDisconnected ? 0.65 : 1.0,
+      child: Card(
+        color: AppColors.darkCard,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top Row: Avatar, Name, Host badge, Kick
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: avatarColor,
+                    radius: 18,
+                    child: Text(
+                      player.name.isNotEmpty
+                          ? player.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              player.name,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (isHostPlayer) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryGold.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'Ведущий',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryGold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (isDisconnected) ...[
-                        const SizedBox(height: 2),
-                        const Row(
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            SizedBox(
-                              width: 10,
-                              height: 10,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.5,
-                                color: AppColors.statusReconnecting,
-                              ),
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Переподключение…',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.statusReconnecting,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                // Power Badge: Level + Gear
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryGold.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.primaryGold.withOpacity(0.4),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'СИЛА',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryGold,
-                        ),
-                      ),
-                      Text(
-                        '${player.totalPower}',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryGold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!isHostPlayer && (onKickPlayer != null || onTransferHost != null || onNominateDeputy != null)) ...[
-                  IconButton(
-                    icon: const Icon(Icons.more_vert, color: AppColors.textMuted),
-                    onPressed: () {
-                      _showPlayerOptions(context);
-                    },
-                  ),
-                ],
-              ],
-            ),
-            const Divider(color: AppColors.darkCardBorder, height: 20),
-            // Middle Row: Level Controls & Gear Info
-            Row(
-              children: [
-                // Level Control with -/+ buttons
-                Expanded(
-                  flex: 3,
-                  child: InkWell(
-                    onTap: () {
-                      LevelChangeSheet.show(
-                        context: context,
-                        player: player,
-                        maxLevel: maxLevel,
-                        onConfirm: onApplyLevelChange,
-                      );
-                    },
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkSurface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.darkCardBorder),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.remove, size: 20),
-                            color: player.level > 1
-                                ? AppColors.accentCrimson
-                                : AppColors.textMuted,
-                            onPressed: player.level > 1
-                                ? () => onApplyLevelChange(
-                                      delta: -1,
-                                      reason: const LevelReason.other('Понижение уровня'),
-                                    )
-                                : null,
-                          ),
-                          Column(
-                            children: [
-                              const Text(
-                                'УРОВЕНЬ',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Text(
-                                '${player.level}',
+                            Flexible(
+                              child: Text(
+                                player.name,
                                 style: const TextStyle(
-                                  fontSize: 24,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.textPrimary,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
-                          ),
-                          PopupMenuButton<LevelReason>(
-                            tooltip: 'Повысить уровень (выберите причину)',
-                            enabled: player.level < maxLevel,
-                            offset: const Offset(-100, -240),
-                            color: const Color(0xFF22252C),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              side: const BorderSide(color: AppColors.darkCardBorder),
                             ),
-                            icon: Icon(
-                              Icons.add,
-                              size: 20,
-                              color: player.level < maxLevel
-                                  ? AppColors.accentGreen
-                                  : AppColors.textMuted,
-                            ),
-                            onSelected: (reason) {
-                              if (reason.customText == '__CUSTOM__') {
-                                _showCustomReasonDialog(context, isIncrease: true);
-                              } else {
-                                onApplyLevelChange(delta: 1, reason: reason);
-                              }
-                            },
-                            itemBuilder: (ctx) => [
-                              const PopupMenuItem(
-                                value: LevelReason.monsterKill(),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.sports_martial_arts, size: 18, color: AppColors.accentGreen),
-                                    SizedBox(width: 10),
-                                    Text('Убийство монстра', style: TextStyle(color: AppColors.textPrimary)),
-                                  ],
+                            if (isHostPlayer) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
                                 ),
-                              ),
-                              const PopupMenuItem(
-                                value: LevelReason.sell(),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.monetization_on, size: 18, color: AppColors.primaryGold),
-                                    SizedBox(width: 10),
-                                    Text('Продажа шмоток (1000 GP)', style: TextStyle(color: AppColors.textPrimary)),
-                                  ],
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryGold.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
-                              ),
-                              const PopupMenuItem(
-                                value: LevelReason.other('Карта «Получи Уровень»'),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.auto_awesome, size: 18, color: AppColors.accentBlue),
-                                    SizedBox(width: 10),
-                                    Text('Карта «Получи Уровень»', style: TextStyle(color: AppColors.textPrimary)),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: LevelReason.other('Помощь эльфа'),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.handshake, size: 18, color: AppColors.secondaryAmber),
-                                    SizedBox(width: 10),
-                                    Text('Помощь эльфа', style: TextStyle(color: AppColors.textPrimary)),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: LevelReason.other('__CUSTOM__'),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit, size: 18, color: AppColors.textSecondary),
-                                    SizedBox(width: 10),
-                                    Text('Другая причина…', style: TextStyle(color: AppColors.textSecondary)),
-                                  ],
+                                child: const Text(
+                                  'Ведущий',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryGold,
+                                  ),
                                 ),
                               ),
                             ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Gear Display
-                Expanded(
-                  flex: 2,
-                  child: InkWell(
-                    onTap: isHostPlayer
-                        ? () => _showGearDialog(context)
-                        : null,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkSurface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.darkCardBorder),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text(
-                                'ШМОТКИ',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              if (isHostPlayer) ...[
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.edit,
-                                  size: 12,
-                                  color: AppColors.primaryGold,
-                                ),
-                              ],
-                            ],
-                          ),
+                          ],
+                        ),
+                        if (isDisconnected) ...[
                           const SizedBox(height: 2),
-                          Text(
-                            '+${player.gearPower}',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.secondaryAmber,
-                            ),
+                          const Row(
+                            children: [
+                              SizedBox(
+                                width: 10,
+                                height: 10,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: AppColors.statusReconnecting,
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Переподключение…',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.statusReconnecting,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
+                      ],
+                    ),
+                  ),
+                  // Power Badge: Level + Gear
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryGold.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.primaryGold.withValues(alpha: 0.36),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            // Traits chips (Classes/Races)
-            if (player.traitIds.isNotEmpty || onEditTraits != null) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  ...player.traitIds.map(
-                    (trait) => TraitTooltipChip(traitName: trait),
-                  ),
-                  if (onEditTraits != null)
-                    ActionChip(
-                      avatar: const Icon(Icons.add, size: 14),
-                      label: const Text('Класс/Раса', style: TextStyle(fontSize: 11)),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      onPressed: onEditTraits,
-                      backgroundColor: AppColors.darkSurface,
-                      side: const BorderSide(color: AppColors.primaryGold),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'СИЛА',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                            color: AppColors.primaryGold,
+                          ),
+                        ),
+                        AnimatedStatText(
+                          value: player.totalPower,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryGold,
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                  if (!isHostPlayer &&
+                      (onKickPlayer != null ||
+                          onTransferHost != null ||
+                          onNominateDeputy != null)) ...[
+                    IconButton(
+                      icon: const Icon(
+                        Icons.more_vert,
+                        color: AppColors.textMuted,
+                      ),
+                      onPressed: () {
+                        _showPlayerOptions(context);
+                      },
+                    ),
+                  ],
                 ],
               ),
+              const Divider(color: AppColors.darkCardBorder, height: 20),
+              // Middle Row: Level Controls & Gear Info
+              Row(
+                children: [
+                  // Level Control with -/+ buttons
+                  Expanded(
+                    flex: 3,
+                    child: Material(
+                      color: AppColors.darkSurface,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(color: AppColors.darkCardBorder),
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          LevelChangeSheet.show(
+                            context: context,
+                            player: player,
+                            maxLevel: maxLevel,
+                            onConfirm: onApplyLevelChange,
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.remove, size: 20),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  minimumSize: const Size(40, 40),
+                                  maximumSize: const Size(40, 40),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                color: player.level > 1
+                                    ? AppColors.accentCrimson
+                                    : AppColors.textMuted,
+                                onPressed: player.level > 1
+                                    ? () => onApplyLevelChange(
+                                        delta: -1,
+                                        reason: const LevelReason.other(
+                                          'Понижение уровня',
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Column(
+                                    children: [
+                                      const Text(
+                                        'УРОВЕНЬ',
+                                        style: TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      AnimatedStatText(
+                                        value: player.level,
+                                        style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              AnchoredMenuButton<LevelReason>(
+                                tooltip: 'Повысить уровень (выберите причину)',
+                                enabled: player.level < maxLevel,
+                                preferAbove: false,
+                                preferAlignEnd: true,
+                                customBorder: const CircleBorder(),
+                                childBuilder: (context, isOpen) =>
+                                    AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: isOpen
+                                            ? AppColors.accentGreen.withValues(
+                                                alpha: 0.16,
+                                              )
+                                            : Colors.transparent,
+                                      ),
+                                      child: Center(
+                                        child: AnimatedScale(
+                                          scale: isOpen ? 1.12 : 1.0,
+                                          duration: const Duration(
+                                            milliseconds: 160,
+                                          ),
+                                          curve: Curves.easeOutCubic,
+                                          child: Icon(
+                                            Icons.add,
+                                            size: 20,
+                                            color: player.level < maxLevel
+                                                ? AppColors.accentGreen
+                                                : AppColors.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                onSelected: (reason) {
+                                  if (reason.customText == '__CUSTOM__') {
+                                    _showCustomReasonDialog(
+                                      context,
+                                      isIncrease: true,
+                                    );
+                                  } else {
+                                    onApplyLevelChange(
+                                      delta: 1,
+                                      reason: reason,
+                                    );
+                                  }
+                                },
+                                itemBuilder: (ctx) => const [
+                                  AnchoredMenuItem(
+                                    value: LevelReason.monsterKill(),
+                                    icon: Icons.sports_martial_arts,
+                                    color: AppColors.accentGreen,
+                                    label: 'Убийство монстра',
+                                  ),
+                                  AnchoredMenuItem(
+                                    value: LevelReason.sell(),
+                                    icon: Icons.monetization_on,
+                                    color: AppColors.primaryGold,
+                                    label: 'Продажа шмоток (1000 GP)',
+                                  ),
+                                  AnchoredMenuItem(
+                                    value: LevelReason.other(
+                                      'Карта «Получи Уровень»',
+                                    ),
+                                    icon: Icons.auto_awesome,
+                                    color: AppColors.accentBlue,
+                                    label: 'Карта «Получи Уровень»',
+                                  ),
+                                  AnchoredMenuItem(
+                                    value: LevelReason.other('Помощь эльфа'),
+                                    icon: Icons.handshake,
+                                    color: AppColors.secondaryAmber,
+                                    label: 'Помощь эльфа',
+                                  ),
+                                  AnchoredMenuDivider(),
+                                  AnchoredMenuItem(
+                                    value: LevelReason.other('__CUSTOM__'),
+                                    icon: Icons.edit,
+                                    color: AppColors.textSecondary,
+                                    label: 'Другая причина…',
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  // Gear Display
+                  Expanded(
+                    flex: 2,
+                    child: Material(
+                      color: AppColors.darkSurface,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(color: AppColors.darkCardBorder),
+                      ),
+                      child: InkWell(
+                        onTap: isHostPlayer
+                            ? () => _showGearDialog(context)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Text(
+                                    'ШМОТКИ',
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  if (isHostPlayer) ...[
+                                    const SizedBox(width: 4),
+                                    const Icon(
+                                      Icons.edit,
+                                      size: 12,
+                                      color: AppColors.primaryGold,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              AnimatedStatText(
+                                value: player.gearPower,
+                                formatter: (v) => '+$v',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.secondaryAmber,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              // Traits chips (Classes/Races)
+              if (player.traitIds.isNotEmpty || onEditTraits != null) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    ...player.traitIds.map(
+                      (trait) => TraitTooltipChip(traitName: trait),
+                    ),
+                    if (onEditTraits != null)
+                      ActionChip(
+                        avatar: const Icon(Icons.add, size: 14),
+                        label: const Text(
+                          'Класс/Раса',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        onPressed: onEditTraits,
+                        backgroundColor: AppColors.darkSurface,
+                        side: const BorderSide(color: AppColors.primaryGold),
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -412,17 +476,32 @@ class HostPlayerCard extends StatelessWidget {
   void _showPlayerOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       backgroundColor: AppColors.darkSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(top: 12, bottom: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.darkCardBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
             if (onNominateDeputy != null)
               ListTile(
-                leading: const Icon(Icons.star_outline, color: AppColors.primaryGold),
+                leading: const Icon(
+                  Icons.star_outline,
+                  color: AppColors.primaryGold,
+                ),
                 title: Text('Назначить "${player.name}" заместителем'),
                 subtitle: const Text('Кандидат на сервер при отключении хоста'),
                 onTap: () {
@@ -432,7 +511,10 @@ class HostPlayerCard extends StatelessWidget {
               ),
             if (onTransferHost != null)
               ListTile(
-                leading: const Icon(Icons.swap_horiz, color: AppColors.secondaryAmber),
+                leading: const Icon(
+                  Icons.swap_horiz,
+                  color: AppColors.secondaryAmber,
+                ),
                 title: Text('Сделать "${player.name}" ведущим стола'),
                 subtitle: const Text('Передать роль хоста и управление игрой'),
                 onTap: () {
@@ -442,7 +524,10 @@ class HostPlayerCard extends StatelessWidget {
               ),
             if (onKickPlayer != null)
               ListTile(
-                leading: const Icon(Icons.person_remove, color: AppColors.accentCrimson),
+                leading: const Icon(
+                  Icons.person_remove,
+                  color: AppColors.accentCrimson,
+                ),
                 title: Text('Исключить игрока "${player.name}"'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -477,7 +562,8 @@ class HostPlayerCard extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              final parsed = int.tryParse(controller.text.trim()) ?? currentGear;
+              final parsed =
+                  int.tryParse(controller.text.trim()) ?? currentGear;
               onUpdateGear(parsed);
               Navigator.of(ctx).pop();
             },
@@ -488,12 +574,17 @@ class HostPlayerCard extends StatelessWidget {
     );
   }
 
-  void _showCustomReasonDialog(BuildContext context, {required bool isIncrease}) {
+  void _showCustomReasonDialog(
+    BuildContext context, {
+    required bool isIncrease,
+  }) {
     final ctrl = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isIncrease ? 'Причина повышения уровня' : 'Причина понижения уровня'),
+        title: Text(
+          isIncrease ? 'Причина повышения уровня' : 'Причина понижения уровня',
+        ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -514,7 +605,9 @@ class HostPlayerCard extends StatelessWidget {
               onApplyLevelChange(
                 delta: isIncrease ? 1 : -1,
                 reason: LevelReason.other(
-                  text.isEmpty ? (isIncrease ? 'Повышение уровня' : 'Понижение уровня') : text,
+                  text.isEmpty
+                      ? (isIncrease ? 'Повышение уровня' : 'Понижение уровня')
+                      : text,
                 ),
               );
             },

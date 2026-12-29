@@ -1,10 +1,13 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:munchkin_companion/core/constants/app_constants.dart';
 import 'package:munchkin_companion/core/theme/app_colors.dart';
+import 'package:munchkin_companion/core/widgets/anchored_menu.dart';
+import 'package:munchkin_companion/core/widgets/animated_stat_text.dart';
 import 'package:munchkin_companion/core/widgets/latest_change_banner.dart';
 import 'package:munchkin_companion/core/widgets/traits_picker_sheet.dart';
 import 'package:munchkin_companion/features/level_history/presentation/history_screen.dart';
@@ -15,6 +18,7 @@ import 'package:munchkin_companion/features/rules/application/rules_controller.d
 import 'package:munchkin_companion/features/rules/presentation/rules_search_screen.dart';
 import 'package:munchkin_companion/sync/common/connection_status.dart';
 import 'package:munchkin_companion/sync/protocol/models.dart';
+
 import 'widgets/level_request_sheet.dart';
 import 'widgets/player_power_card.dart';
 
@@ -58,7 +62,12 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
         builder: (_) => HistoryScreen(
           entries: entries,
           getPlayerName: (id) =>
-              engine?.snapshot?.players.firstWhere((p) => p.id == id, orElse: () => Player(id: id, name: 'Игрок')).name ??
+              engine?.snapshot?.players
+                  .firstWhere(
+                    (p) => p.id == id,
+                    orElse: () => Player(id: id, name: 'Игрок'),
+                  )
+                  .name ??
               'Игрок',
         ),
       ),
@@ -109,10 +118,17 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(ctx).pop(),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+                      constraints: const BoxConstraints.tightFor(
+                        width: 36,
+                        height: 36,
+                      ),
                     ),
                   ],
                 ),
@@ -135,7 +151,10 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
                 const SizedBox(height: 14),
                 Text(
                   'Порт: ${engine.port} • IP: ${engine.hostIps.join(", ")}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -145,7 +164,9 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: qrString));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Код стола скопирован в буфер обмена')),
+                      const SnackBar(
+                        content: Text('Код стола скопирован в буфер обмена'),
+                      ),
                     );
                   },
                 ),
@@ -213,11 +234,23 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
       }
     });
 
+    ref.listen<int>(
+      clientSessionProvider.select((s) => s?.rulesSyncCount ?? 0),
+      (prev, next) {
+        if (prev != null && next > prev && mounted) {
+          final msg =
+              ref.read(clientSessionProvider)?.lastRulesSyncMessage ??
+              'Карты обновлены от ведущего.';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg), duration: const Duration(seconds: 3)),
+          );
+        }
+      },
+    );
+
     final clientState = ref.watch(clientSessionProvider);
     if (clientState == null) {
-      return const Scaffold(
-        body: Center(child: Text('Подключение закрыто.')),
-      );
+      return const Scaffold(body: Center(child: Text('Подключение закрыто.')));
     }
 
     final connectionStatus = ref.watch(clientConnectionStatusProvider);
@@ -225,38 +258,42 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
     final playerIds = ref.watch(clientPlayerIdsProvider);
     final latestChange = ref.watch(clientLatestChangeProvider);
     final engine = clientState.engine;
-    final maxLevel = engine.snapshot?.settings.maxLevel ?? AppConstants.defaultMaxLevel;
-
+    final maxLevel =
+        engine.snapshot?.settings.maxLevel ?? AppConstants.defaultMaxLevel;
 
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: PopupMenuButton<String>(
+      floatingActionButton: AnchoredMenuButton<String>(
         tooltip: 'Меню управления',
-        offset: const Offset(0, -250),
-        color: const Color(0xFF1E2127),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.darkCardBorder),
+        preferAbove: true,
+        preferAlignEnd: true,
+        gap: 10,
+        backgroundColor: const Color(0xFF262932),
+        elevation: 4,
+        shadowColor: Colors.black.withValues(alpha: 0.45),
+        customBorder: const CircleBorder(
+          side: BorderSide(color: Color(0xFF434856), width: 1.2),
         ),
-        child: Container(
+        openBorder: CircleBorder(
+          side: BorderSide(
+            color: AppColors.primaryGold.withValues(alpha: 0.7),
+            width: 1.4,
+          ),
+        ),
+        childBuilder: (context, isOpen) => SizedBox(
           width: 52,
           height: 52,
-          decoration: BoxDecoration(
-            color: const Color(0xFF262932),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFF434856), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+          child: Center(
+            child: AnimatedRotation(
+              turns: isOpen ? 0.25 : 0.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: Icon(
+                Icons.more_horiz,
+                size: 26,
+                color: isOpen ? AppColors.primaryGold : AppColors.textPrimary,
               ),
-            ],
-          ),
-          child: const Icon(
-            Icons.more_horiz,
-            size: 26,
-            color: AppColors.textPrimary,
+            ),
           ),
         ),
         onSelected: (val) {
@@ -277,309 +314,335 @@ class _PlayerGameScreenState extends ConsumerState<PlayerGameScreen>
               break;
           }
         },
-        itemBuilder: (ctx) => [
-          const PopupMenuItem(
+        itemBuilder: (ctx) => const [
+          AnchoredMenuItem(
             value: 'qr',
-            child: Row(
-              children: [
-                Icon(Icons.qr_code, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('QR-код / Код стола', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.qr_code,
+            label: 'QR-код / Код стола',
           ),
-          const PopupMenuItem(
+          AnchoredMenuItem(
             value: 'rules',
-            child: Row(
-              children: [
-                Icon(Icons.menu_book, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('Справочник правил', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.menu_book,
+            label: 'Справочник правил',
           ),
-          const PopupMenuItem(
+          AnchoredMenuItem(
             value: 'history',
-            child: Row(
-              children: [
-                Icon(Icons.history, size: 18, color: AppColors.textPrimary),
-                SizedBox(width: 12),
-                Text('История изменений', style: TextStyle(color: AppColors.textPrimary)),
-              ],
-            ),
+            icon: Icons.history,
+            label: 'История изменений',
           ),
-          const PopupMenuDivider(),
-          const PopupMenuItem(
+          AnchoredMenuDivider(),
+          AnchoredMenuItem(
             value: 'leave',
-            child: Row(
-              children: [
-                Icon(Icons.exit_to_app, size: 18, color: AppColors.accentCrimson),
-                SizedBox(width: 12),
-                Text('Покинуть стол', style: TextStyle(color: AppColors.accentCrimson)),
-              ],
-            ),
+            icon: Icons.exit_to_app,
+            label: 'Покинуть стол',
+            color: AppColors.accentCrimson,
           ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-          // Reconnection banner if reconnecting
-          if (connectionStatus == SyncConnectionStatus.reconnecting) ...[
-            InkWell(
-              onTap: () => ref.read(clientSessionProvider.notifier).retryReconnect(),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-                color: AppColors.secondaryAmber.withOpacity(0.2),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.secondaryAmber,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'Связь потеряна. Автоматическое переподключение…',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.secondaryAmber,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          if (connectionStatus == SyncConnectionStatus.disconnected) ...[
-            InkWell(
-              onTap: () => ref.read(clientSessionProvider.notifier).retryReconnect(),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-                color: AppColors.accentCrimson.withOpacity(0.2),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.refresh, size: 14, color: AppColors.accentCrimson),
-                    SizedBox(width: 8),
-                    Text(
-                      'Связь потеряна. Нажмите для переподключения',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accentCrimson,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          // Latest Change Banner
-          LatestChangeBanner(
-            latestChange: latestChange,
-            targetPlayerName: latestChange != null
-                ? engine.snapshot?.players
-                    .firstWhere((p) => p.id == latestChange.targetPlayerId,
-                        orElse: () => Player(id: '', name: 'Игрок'))
-                    .name
-                : null,
-            onTap: _openHistory,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              children: [
-                // Own Dominating Power Card
-                if (selfPlayer != null) ...[
-                  PlayerPowerCard(
-                    player: selfPlayer,
-                    maxLevel: maxLevel,
-                    isPendingRequest: _activeReqId != null &&
-                        engine.isRequestPending(_activeReqId!),
-                    onGearChanged: (newGear) {
-                      ref
-                          .read(clientSessionProvider.notifier)
-                          .updateSelfGearPower(newGear);
-                    },
-                    onRequestLevel: () {
-                      LevelRequestSheet.show(
-                        context: context,
-                        player: selfPlayer,
-                        maxLevel: maxLevel,
-                        onConfirm: ({delta, setValue, required reason}) {
-                          try {
-                            final reqId = ref
-                                .read(clientSessionProvider.notifier)
-                                .requestLevelChange(
-                                  delta: delta,
-                                  setValue: setValue,
-                                  reason: reason,
-                                );
-                            setState(() => _activeReqId = reqId);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Запрос отправлен ведущему стола.'),
-                              ),
-                            );
-                          } catch (e) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(e.toString()),
-                                backgroundColor: AppColors.accentCrimson,
-                              ),
-                            );
-                          }
-                        },
-                      );
-                    },
-                    onEditTraits: () => _showTraitsPicker(selfPlayer),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                // Other Players Section
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                  child: Text(
-                    'Другие игроки за столом',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                ...playerIds
-                    .where((id) => id != selfPlayer?.id)
-                    .map((otherId) {
-                  final other = ref.watch(clientPlayerProvider(otherId));
-                  if (other == null) return const SizedBox.shrink();
-
-                  return Card(
-                    color: AppColors.darkCard,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: AppColors.darkSurface,
-                            child: Text(
-                              other.name.isNotEmpty
-                                  ? other.name[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+            // Reconnection / disconnected banner
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: connectionStatus == SyncConnectionStatus.reconnecting
+                  ? Material(
+                      color: AppColors.secondaryAmber.withValues(alpha: 0.16),
+                      child: InkWell(
+                        onTap: () => ref
+                            .read(clientSessionProvider.notifier)
+                            .retryReconnect(),
+                        child: const SizedBox(
+                          width: double.infinity,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 16,
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
-                                  other.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
+                                SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.secondaryAmber,
                                   ),
                                 ),
-                                if (other.traitIds.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    other.traitIds.join(', '),
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textMuted,
+                                SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'Связь потеряна. Автоматическое переподключение…',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.secondaryAmber,
                                     ),
                                   ),
-                                ],
+                                ),
                               ],
                             ),
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
+                        ),
+                      ),
+                    )
+                  : connectionStatus == SyncConnectionStatus.disconnected
+                  ? Material(
+                      color: AppColors.accentCrimson.withValues(alpha: 0.16),
+                      child: InkWell(
+                        onTap: () => ref
+                            .read(clientSessionProvider.notifier)
+                            .retryReconnect(),
+                        child: const SizedBox(
+                          width: double.infinity,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 16,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.refresh,
+                                  size: 14,
+                                  color: AppColors.accentCrimson,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryGold.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.primaryGold.withOpacity(0.7),
-                                    width: 1.5,
+                                SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'Связь потеряна. Нажмите для переподключения',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.accentCrimson,
+                                    ),
                                   ),
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Text(
-                                      'УРОВЕНЬ',
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                        color: AppColors.primaryGold,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            // Latest Change Banner
+            LatestChangeBanner(
+              latestChange: latestChange,
+              targetPlayerName: latestChange != null
+                  ? engine.snapshot?.players
+                        .firstWhere(
+                          (p) => p.id == latestChange.targetPlayerId,
+                          orElse: () => Player(id: '', name: 'Игрок'),
+                        )
+                        .name
+                  : null,
+              onTap: _openHistory,
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 88),
+                children: [
+                  // Own Dominating Power Card
+                  if (selfPlayer != null) ...[
+                    PlayerPowerCard(
+                      player: selfPlayer,
+                      maxLevel: maxLevel,
+                      isPendingRequest:
+                          _activeReqId != null &&
+                          engine.isRequestPending(_activeReqId!),
+                      onGearChanged: (newGear) {
+                        ref
+                            .read(clientSessionProvider.notifier)
+                            .updateSelfGearPower(newGear);
+                      },
+                      onRequestLevel: () {
+                        LevelRequestSheet.show(
+                          context: context,
+                          player: selfPlayer,
+                          maxLevel: maxLevel,
+                          onConfirm: ({delta, setValue, required reason}) {
+                            try {
+                              final reqId = ref
+                                  .read(clientSessionProvider.notifier)
+                                  .requestLevelChange(
+                                    delta: delta,
+                                    setValue: setValue,
+                                    reason: reason,
+                                  );
+                              setState(() => _activeReqId = reqId);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Запрос отправлен ведущему стола.',
+                                  ),
+                                ),
+                              );
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(e.toString()),
+                                  backgroundColor: AppColors.accentCrimson,
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      },
+                      onEditTraits: () => _showTraitsPicker(selfPlayer),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  // Other Players Section
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: Text(
+                      'Другие игроки за столом',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  ...playerIds.where((id) => id != selfPlayer?.id).map((
+                    otherId,
+                  ) {
+                    final other = ref.watch(clientPlayerProvider(otherId));
+                    if (other == null) return const SizedBox.shrink();
+
+                    return Card(
+                      color: AppColors.darkCard,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 16,
+                              backgroundColor: AppColors.darkSurface,
+                              child: Text(
+                                other.name.isNotEmpty
+                                    ? other.name[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    other.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  if (other.traitIds.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      other.traitIds.join(', '),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textMuted,
                                       ),
                                     ),
-                                    Text(
-                                      '${other.level}',
+                                  ],
+                                ],
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryGold.withValues(
+                                      alpha: 0.14,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.primaryGold.withValues(
+                                        alpha: 0.55,
+                                      ),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text(
+                                        'УРОВЕНЬ',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          letterSpacing: 0.5,
+                                          color: AppColors.primaryGold,
+                                        ),
+                                      ),
+                                      AnimatedStatText(
+                                        value: other.level,
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AnimatedStatText(
+                                      value: other.totalPower,
+                                      formatter: (v) => 'Сила $v',
                                       style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w900,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
                                         color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    AnimatedStatText(
+                                      value: other.gearPower,
+                                      formatter: (v) => 'Шмот +$v',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Сила ${other.totalPower}',
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Шмот +${other.gearPower}',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
-              ],
+                    );
+                  }),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

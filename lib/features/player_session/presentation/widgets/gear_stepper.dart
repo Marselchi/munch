@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/animated_stat_text.dart';
 
 class GearStepper extends StatelessWidget {
   final int currentGear;
@@ -41,10 +43,9 @@ class GearStepper extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               final val = int.tryParse(controller.text.trim()) ?? currentGear;
-              onGearChanged(val.clamp(
-                AppConstants.minGearPower,
-                AppConstants.maxGearPower,
-              ));
+              onGearChanged(
+                val.clamp(AppConstants.minGearPower, AppConstants.maxGearPower),
+              );
               Navigator.of(ctx).pop();
             },
             child: const Text('Готово'),
@@ -56,76 +57,93 @@ class GearStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+    return Material(
+      color: AppColors.darkSurface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.darkCardBorder),
+        side: const BorderSide(color: AppColors.darkCardBorder),
       ),
-      child: Column(
-        children: [
-          const Text(
-            'БОНУС ШМОТОК',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textSecondary,
-              letterSpacing: 0.5,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          children: [
+            const Text(
+              'БОНУС ШМОТОК',
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+                letterSpacing: 0.6,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildStepButton(
-                label: '−5',
-                onPressed: currentGear >= 5 ? () => _apply(-5) : null,
-              ),
-              const SizedBox(width: 4),
-              _buildStepButton(
-                label: '−1',
-                onPressed: currentGear >= 1 ? () => _apply(-1) : null,
-              ),
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: () => _openDirectInputDialog(context),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  child: Row(
-                    children: [
-                      Text(
-                        '+$currentGear',
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.secondaryAmber,
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildStepButton(
+                  label: '−5',
+                  onPressed: currentGear >= 5 ? () => _apply(-5) : null,
+                ),
+                const SizedBox(width: 4),
+                _buildStepButton(
+                  label: '−1',
+                  onPressed: currentGear >= 1 ? () => _apply(-1) : null,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: InkWell(
+                    onTap: () => _openDirectInputDialog(context),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedStatText(
+                              value: currentGear,
+                              formatter: (v) => '+$v',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.secondaryAmber,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.edit,
+                              size: 14,
+                              color: AppColors.textMuted,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.edit,
-                        size: 14,
-                        color: AppColors.textMuted,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              _buildStepButton(
-                label: '+1',
-                onPressed: currentGear < AppConstants.maxGearPower ? () => _apply(1) : null,
-              ),
-              const SizedBox(width: 4),
-              _buildStepButton(
-                label: '+5',
-                onPressed: currentGear <= AppConstants.maxGearPower - 5 ? () => _apply(5) : null,
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 6),
+                _buildStepButton(
+                  label: '+1',
+                  onPressed: currentGear < AppConstants.maxGearPower
+                      ? () => _apply(1)
+                      : null,
+                ),
+                const SizedBox(width: 4),
+                _buildStepButton(
+                  label: '+5',
+                  onPressed: currentGear <= AppConstants.maxGearPower - 5
+                      ? () => _apply(5)
+                      : null,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -149,7 +167,9 @@ class GearStepper extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: onPressed != null ? AppColors.textPrimary : AppColors.textMuted,
+            color: onPressed != null
+                ? AppColors.textPrimary
+                : AppColors.textMuted,
           ),
         ),
       ),

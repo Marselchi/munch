@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
-enum ConnectionStateStatus {
-  connected,
-  reconnecting,
-  disconnected,
-}
+enum ConnectionStateStatus { connected, reconnecting, disconnected }
 
 class StatusChip extends StatelessWidget {
   final ConnectionStateStatus status;
@@ -24,34 +21,27 @@ class StatusChip extends StatelessWidget {
     final (color, defaultText) = switch (status) {
       ConnectionStateStatus.connected => (AppColors.statusConnected, 'В сети'),
       ConnectionStateStatus.reconnecting => (
-          AppColors.statusReconnecting,
-          'Подключение…'
-        ),
+        AppColors.statusReconnecting,
+        'Подключение…',
+      ),
       ConnectionStateStatus.disconnected => (
-          AppColors.statusDisconnected,
-          'Офлайн'
-        ),
+        AppColors.statusDisconnected,
+        'Офлайн',
+      ),
     };
 
     final text = customLabel ?? defaultText;
 
-    final chip = Container(
+    final chipContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.4)),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Text(
@@ -66,13 +56,16 @@ class StatusChip extends StatelessWidget {
       ),
     );
 
-    if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: chip,
-      );
-    }
-    return chip;
+    return Material(
+      color: color.withValues(alpha: 0.14),
+      clipBehavior: Clip.antiAlias,
+      animationDuration: const Duration(milliseconds: 220),
+      shape: StadiumBorder(
+        side: BorderSide(color: color.withValues(alpha: 0.38)),
+      ),
+      child: onTap != null
+          ? InkWell(onTap: onTap, child: chipContent)
+          : chipContent,
+    );
   }
 }

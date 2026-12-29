@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/rules_category.dart';
 import '../../domain/rules_entities.dart';
@@ -48,9 +49,9 @@ class EntityResultCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: kindColor.withOpacity(0.15),
+                  color: kindColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: kindColor.withOpacity(0.4)),
+                  border: Border.all(color: kindColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   _formatKind(entity.kind),
@@ -91,11 +92,16 @@ class EntityResultCard extends StatelessWidget {
               ),
               if (entity.epic != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.epicPurple.withOpacity(0.2),
+                    color: AppColors.epicPurple.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.epicPurple.withOpacity(0.5)),
+                    border: Border.all(
+                      color: AppColors.epicPurple.withValues(alpha: 0.45),
+                    ),
                   ),
                   child: const Text(
                     'ЭПИК',

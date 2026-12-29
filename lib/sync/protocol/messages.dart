@@ -7,30 +7,35 @@ class JoinRequest {
   final int appVersion;
   final List<String> listenIps;
   final int? listenPort;
+  final String? rulesHash;
 
   const JoinRequest({
     required this.name,
     required this.appVersion,
     this.listenIps = const [],
     this.listenPort,
+    this.rulesHash,
   });
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'appVersion': appVersion,
-        if (listenIps.isNotEmpty) 'listenIps': listenIps,
-        if (listenPort != null) 'listenPort': listenPort,
-      };
+    'name': name,
+    'appVersion': appVersion,
+    if (listenIps.isNotEmpty) 'listenIps': listenIps,
+    if (listenPort != null) 'listenPort': listenPort,
+    if (rulesHash != null && rulesHash!.isNotEmpty) 'rulesHash': rulesHash,
+  };
 
   factory JoinRequest.fromJson(Map<String, dynamic> json) => JoinRequest(
-        name: json['name'] as String,
-        appVersion: json['appVersion'] as int? ?? 1,
-        listenIps: (json['listenIps'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        listenPort: json['listenPort'] as int?,
-      );
+    name: json['name'] as String,
+    appVersion: json['appVersion'] as int? ?? 1,
+    listenIps:
+        (json['listenIps'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    listenPort: json['listenPort'] as int?,
+    rulesHash: json['rulesHash'] as String?,
+  );
 }
 
 class RosterUpdateMsg {
@@ -39,12 +44,13 @@ class RosterUpdateMsg {
   const RosterUpdateMsg({required this.roster});
 
   Map<String, dynamic> toJson() => {
-        'roster': roster.map((r) => r.toJson()).toList(),
-      };
+    'roster': roster.map((r) => r.toJson()).toList(),
+  };
 
   factory RosterUpdateMsg.fromJson(Map<String, dynamic> json) =>
       RosterUpdateMsg(
-        roster: (json['roster'] as List<dynamic>?)
+        roster:
+            (json['roster'] as List<dynamic>?)
                 ?.map((e) => RosterEntry.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
@@ -63,16 +69,17 @@ class HostTransferMsg {
   });
 
   Map<String, dynamic> toJson() => {
-        'nextEpoch': nextEpoch,
-        'targetPlayerId': targetPlayerId,
-        'seats': seats.map((s) => s.toJson()).toList(),
-      };
+    'nextEpoch': nextEpoch,
+    'targetPlayerId': targetPlayerId,
+    'seats': seats.map((s) => s.toJson()).toList(),
+  };
 
   factory HostTransferMsg.fromJson(Map<String, dynamic> json) =>
       HostTransferMsg(
         nextEpoch: json['nextEpoch'] as int? ?? 1,
         targetPlayerId: json['targetPlayerId'] as String,
-        seats: (json['seats'] as List<dynamic>?)
+        seats:
+            (json['seats'] as List<dynamic>?)
                 ?.map((s) => Seat.fromJson(s as Map<String, dynamic>))
                 .toList() ??
             const [],
@@ -96,39 +103,44 @@ class SyncPushMsg {
   const SyncPushMsg({required this.events});
 
   Map<String, dynamic> toJson() => {
-        'events': events.map((e) => e.toJson()).toList(),
-      };
+    'events': events.map((e) => e.toJson()).toList(),
+  };
 
   factory SyncPushMsg.fromJson(Map<String, dynamic> json) => SyncPushMsg(
-        events: (json['events'] as List<dynamic>?)
-                ?.map((e) => SyncEvent.fromJson(e as Map<String, dynamic>))
-                .toList() ??
-            const [],
-      );
+    events:
+        (json['events'] as List<dynamic>?)
+            ?.map((e) => SyncEvent.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        const [],
+  );
 }
 
 class RejoinRequest {
   final String playerId;
   final String token;
   final int lastSeq;
+  final String? rulesHash;
 
   const RejoinRequest({
     required this.playerId,
     required this.token,
     required this.lastSeq,
+    this.rulesHash,
   });
 
   Map<String, dynamic> toJson() => {
-        'playerId': playerId,
-        'token': token,
-        'lastSeq': lastSeq,
-      };
+    'playerId': playerId,
+    'token': token,
+    'lastSeq': lastSeq,
+    if (rulesHash != null && rulesHash!.isNotEmpty) 'rulesHash': rulesHash,
+  };
 
   factory RejoinRequest.fromJson(Map<String, dynamic> json) => RejoinRequest(
-        playerId: json['playerId'] as String,
-        token: json['token'] as String,
-        lastSeq: json['lastSeq'] as int? ?? 0,
-      );
+    playerId: json['playerId'] as String,
+    token: json['token'] as String,
+    lastSeq: json['lastSeq'] as int? ?? 0,
+    rulesHash: json['rulesHash'] as String?,
+  );
 }
 
 class LevelRequest {
@@ -145,18 +157,18 @@ class LevelRequest {
   });
 
   Map<String, dynamic> toJson() => {
-        'reqId': reqId,
-        if (delta != null) 'delta': delta,
-        if (setValue != null) 'setValue': setValue,
-        'reason': reason.toJson(),
-      };
+    'reqId': reqId,
+    if (delta != null) 'delta': delta,
+    if (setValue != null) 'setValue': setValue,
+    'reason': reason.toJson(),
+  };
 
   factory LevelRequest.fromJson(Map<String, dynamic> json) => LevelRequest(
-        reqId: json['reqId'] as String,
-        delta: json['delta'] as int?,
-        setValue: json['setValue'] as int?,
-        reason: LevelReason.fromJson(json['reason'] as Map<String, dynamic>),
-      );
+    reqId: json['reqId'] as String,
+    delta: json['delta'] as int?,
+    setValue: json['setValue'] as int?,
+    reason: LevelReason.fromJson(json['reason'] as Map<String, dynamic>),
+  );
 }
 
 class GearUpdate {
@@ -178,11 +190,12 @@ class TraitsUpdate {
   Map<String, dynamic> toJson() => {'traitIds': traitIds};
 
   factory TraitsUpdate.fromJson(Map<String, dynamic> json) => TraitsUpdate(
-        traitIds: (json['traitIds'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-      );
+    traitIds:
+        (json['traitIds'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+  );
 }
 
 // --- Host -> Client Messages ---
@@ -191,24 +204,30 @@ class JoinAccept {
   final String playerId;
   final String token;
   final SessionSnapshot snapshot;
+  final String? rulesHash;
 
   const JoinAccept({
     required this.playerId,
     required this.token,
     required this.snapshot,
+    this.rulesHash,
   });
 
   Map<String, dynamic> toJson() => {
-        'playerId': playerId,
-        'token': token,
-        'snapshot': snapshot.toJson(),
-      };
+    'playerId': playerId,
+    'token': token,
+    'snapshot': snapshot.toJson(),
+    if (rulesHash != null && rulesHash!.isNotEmpty) 'rulesHash': rulesHash,
+  };
 
   factory JoinAccept.fromJson(Map<String, dynamic> json) => JoinAccept(
-        playerId: json['playerId'] as String,
-        token: json['token'] as String,
-        snapshot: SessionSnapshot.fromJson(json['snapshot'] as Map<String, dynamic>),
-      );
+    playerId: json['playerId'] as String,
+    token: json['token'] as String,
+    snapshot: SessionSnapshot.fromJson(
+      json['snapshot'] as Map<String, dynamic>,
+    ),
+    rulesHash: json['rulesHash'] as String?,
+  );
 }
 
 class ClaimableSeat {
@@ -227,20 +246,20 @@ class ClaimableSeat {
   });
 
   Map<String, dynamic> toJson() => {
-        'playerId': playerId,
-        'name': name,
-        'level': level,
-        'gearPower': gearPower,
-        'isLocal': isLocal,
-      };
+    'playerId': playerId,
+    'name': name,
+    'level': level,
+    'gearPower': gearPower,
+    'isLocal': isLocal,
+  };
 
   factory ClaimableSeat.fromJson(Map<String, dynamic> json) => ClaimableSeat(
-        playerId: json['playerId'] as String,
-        name: json['name'] as String,
-        level: json['level'] as int? ?? 1,
-        gearPower: json['gearPower'] as int? ?? 0,
-        isLocal: json['isLocal'] as bool? ?? false,
-      );
+    playerId: json['playerId'] as String,
+    name: json['name'] as String,
+    level: json['level'] as int? ?? 1,
+    gearPower: json['gearPower'] as int? ?? 0,
+    isLocal: json['isLocal'] as bool? ?? false,
+  );
 }
 
 class SeatsListResponse {
@@ -249,12 +268,13 @@ class SeatsListResponse {
   const SeatsListResponse({required this.seats});
 
   Map<String, dynamic> toJson() => {
-        'seats': seats.map((s) => s.toJson()).toList(),
-      };
+    'seats': seats.map((s) => s.toJson()).toList(),
+  };
 
   factory SeatsListResponse.fromJson(Map<String, dynamic> json) =>
       SeatsListResponse(
-        seats: (json['seats'] as List<dynamic>?)
+        seats:
+            (json['seats'] as List<dynamic>?)
                 ?.map((e) => ClaimableSeat.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
@@ -266,30 +286,35 @@ class SeatClaimRequest {
   final String? newName;
   final List<String> listenIps;
   final int? listenPort;
+  final String? rulesHash;
 
   const SeatClaimRequest({
     required this.playerId,
     this.newName,
     this.listenIps = const [],
     this.listenPort,
+    this.rulesHash,
   });
 
   Map<String, dynamic> toJson() => {
-        'playerId': playerId,
-        if (newName != null) 'newName': newName,
-        if (listenIps.isNotEmpty) 'listenIps': listenIps,
-        if (listenPort != null) 'listenPort': listenPort,
-      };
+    'playerId': playerId,
+    if (newName != null) 'newName': newName,
+    if (listenIps.isNotEmpty) 'listenIps': listenIps,
+    if (listenPort != null) 'listenPort': listenPort,
+    if (rulesHash != null && rulesHash!.isNotEmpty) 'rulesHash': rulesHash,
+  };
 
   factory SeatClaimRequest.fromJson(Map<String, dynamic> json) =>
       SeatClaimRequest(
         playerId: json['playerId'] as String,
         newName: json['newName'] as String?,
-        listenIps: (json['listenIps'] as List<dynamic>?)
+        listenIps:
+            (json['listenIps'] as List<dynamic>?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
         listenPort: json['listenPort'] as int?,
+        rulesHash: json['rulesHash'] as String?,
       );
 }
 
@@ -305,20 +330,21 @@ class JoinReject {
   });
 
   Map<String, dynamic> toJson() => {
-        'code': code,
-        'message': message,
-        if (claimableSeats.isNotEmpty)
-          'claimableSeats': claimableSeats.map((s) => s.toJson()).toList(),
-      };
+    'code': code,
+    'message': message,
+    if (claimableSeats.isNotEmpty)
+      'claimableSeats': claimableSeats.map((s) => s.toJson()).toList(),
+  };
 
   factory JoinReject.fromJson(Map<String, dynamic> json) => JoinReject(
-        code: json['code'] as String,
-        message: json['message'] as String,
-        claimableSeats: (json['claimableSeats'] as List<dynamic>?)
-                ?.map((e) => ClaimableSeat.fromJson(e as Map<String, dynamic>))
-                .toList() ??
-            const [],
-      );
+    code: json['code'] as String,
+    message: json['message'] as String,
+    claimableSeats:
+        (json['claimableSeats'] as List<dynamic>?)
+            ?.map((e) => ClaimableSeat.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        const [],
+  );
 }
 
 class SyncSnapshotMsg {
@@ -338,14 +364,14 @@ class SyncDeltaMsg {
   const SyncDeltaMsg({required this.events});
 
   Map<String, dynamic> toJson() => {
-        'events': events.map((e) => e.toJson()).toList(),
-      };
+    'events': events.map((e) => e.toJson()).toList(),
+  };
 
   factory SyncDeltaMsg.fromJson(Map<String, dynamic> json) => SyncDeltaMsg(
-        events: (json['events'] as List<dynamic>)
-            .map((e) => SyncEvent.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    events: (json['events'] as List<dynamic>)
+        .map((e) => SyncEvent.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 class LevelRequestAck {
@@ -366,15 +392,29 @@ class LevelRequestDenied {
   const LevelRequestDenied({required this.reqId, this.message});
 
   Map<String, dynamic> toJson() => {
-        'reqId': reqId,
-        if (message != null) 'message': message,
-      };
+    'reqId': reqId,
+    if (message != null) 'message': message,
+  };
 
   factory LevelRequestDenied.fromJson(Map<String, dynamic> json) =>
       LevelRequestDenied(
         reqId: json['reqId'] as String,
         message: json['message'] as String?,
       );
+}
+
+class RulesSyncMsg {
+  final String hash;
+  final Map<String, dynamic> overrides;
+
+  const RulesSyncMsg({required this.hash, required this.overrides});
+
+  Map<String, dynamic> toJson() => {'hash': hash, 'overrides': overrides};
+
+  factory RulesSyncMsg.fromJson(Map<String, dynamic> json) => RulesSyncMsg(
+    hash: json['hash'] as String? ?? '',
+    overrides: (json['overrides'] as Map<String, dynamic>?) ?? const {},
+  );
 }
 
 /// Message types catalog
@@ -411,6 +451,7 @@ abstract final class MessageType {
   static const String hostTransfer = 'host.transfer';
   static const String rosterUpdate = 'roster.update';
   static const String seatClaimed = 'seat.claimed';
+  static const String rulesSync = 'rules.sync';
   static const String heartbeatPong = 'heartbeat.pong';
 }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../rules/application/rules_controller.dart';
 import '../../../rules/domain/rules_category.dart';
 import '../../../rules/domain/rules_entities.dart';
@@ -37,8 +39,9 @@ class TraitTooltipChip extends ConsumerWidget {
       backgroundColor: AppColors.darkSurface,
       useSafeArea: true,
       isScrollControlled: true,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
         final categoryTitle = foundEntity != null
@@ -81,11 +84,20 @@ class TraitTooltipChip extends ConsumerWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryGold.withOpacity(0.15),
+                                  color: AppColors.primaryGold.withValues(
+                                    alpha: 0.14,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: AppColors.primaryGold.withOpacity(0.4)),
+                                  border: Border.all(
+                                    color: AppColors.primaryGold.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
                                 ),
                                 child: Text(
                                   categoryTitle,
@@ -96,19 +108,36 @@ class TraitTooltipChip extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              if (foundEntity?.epic != null && foundEntity!.epic!.ruleSections.isNotEmpty) ...[
+                              if (foundEntity?.epic != null &&
+                                  foundEntity!
+                                      .epic!
+                                      .ruleSections
+                                      .isNotEmpty) ...[
                                 const SizedBox(width: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.epicPurple.withOpacity(0.2),
+                                    color: AppColors.epicPurple.withValues(
+                                      alpha: 0.18,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: AppColors.epicPurple.withOpacity(0.5)),
+                                    border: Border.all(
+                                      color: AppColors.epicPurple.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                    ),
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.auto_awesome, size: 11, color: AppColors.epicPurple),
+                                      Icon(
+                                        Icons.auto_awesome,
+                                        size: 11,
+                                        color: AppColors.epicPurple,
+                                      ),
                                       SizedBox(width: 4),
                                       Text(
                                         'ЭПИК',
@@ -137,7 +166,11 @@ class TraitTooltipChip extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: AppColors.textMuted),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: AppColors.textMuted,
+                      ),
                       onPressed: () => Navigator.of(ctx).pop(),
                     ),
                   ],
@@ -148,14 +181,16 @@ class TraitTooltipChip extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (foundEntity != null && foundEntity.ruleSections.isNotEmpty) ...[
+                        if (foundEntity != null &&
+                            foundEntity.ruleSections.isNotEmpty) ...[
                           ...foundEntity.ruleSections.map((sec) {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (sec.heading != null && sec.heading!.isNotEmpty)
+                                  if (sec.heading != null &&
+                                      sec.heading!.isNotEmpty)
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 2),
                                       child: Text(
@@ -185,11 +220,16 @@ class TraitTooltipChip extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: AppColors.darkCard,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.darkCardBorder),
+                              border: Border.all(
+                                color: AppColors.darkCardBorder,
+                              ),
                             ),
                             child: Text(
                               '«$traitName» — свойство персонажа. Подробное описание доступно в справочнике правил.',
-                              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -202,14 +242,23 @@ class TraitTooltipChip extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: AppColors.epicCardBg,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.epicPurple.withOpacity(0.55), width: 1.2),
+                              border: Border.all(
+                                color: AppColors.epicPurple.withValues(
+                                  alpha: 0.5,
+                                ),
+                                width: 1.2,
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Row(
                                   children: [
-                                    Icon(Icons.auto_awesome, size: 15, color: AppColors.epicPurple),
+                                    Icon(
+                                      Icons.auto_awesome,
+                                      size: 15,
+                                      color: AppColors.epicPurple,
+                                    ),
                                     SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
@@ -229,9 +278,11 @@ class TraitTooltipChip extends ConsumerWidget {
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 6),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        if (sec.heading != null && sec.heading!.isNotEmpty)
+                                        if (sec.heading != null &&
+                                            sec.heading!.isNotEmpty)
                                           Text(
                                             sec.heading!,
                                             style: const TextStyle(
@@ -290,7 +341,8 @@ class TraitTooltipChip extends ConsumerWidget {
                             Navigator.of(ctx).pop();
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => EntityDetailScreen(entity: foundEntity!),
+                                builder: (_) =>
+                                    EntityDetailScreen(entity: foundEntity!),
                               ),
                             );
                           },
@@ -311,12 +363,14 @@ class TraitTooltipChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allEntities = ref.watch(allRuleEntitiesProvider);
     final norm = traitName.trim().toLowerCase();
-    final hasEpic = allEntities.any((e) =>
-        (e.title.toLowerCase() == norm ||
-            e.title.toLowerCase().startsWith(norm) ||
-            e.aliases.any((a) => a.toLowerCase() == norm)) &&
-        e.epic != null &&
-        e.epic!.ruleSections.isNotEmpty);
+    final hasEpic = allEntities.any(
+      (e) =>
+          (e.title.toLowerCase() == norm ||
+              e.title.toLowerCase().startsWith(norm) ||
+              e.aliases.any((a) => a.toLowerCase() == norm)) &&
+          e.epic != null &&
+          e.epic!.ruleSections.isNotEmpty,
+    );
 
     return ActionChip(
       avatar: const Icon(
@@ -343,7 +397,9 @@ class TraitTooltipChip extends ConsumerWidget {
       ),
       backgroundColor: hasEpic ? AppColors.epicCardBg : AppColors.darkSurface,
       side: BorderSide(
-        color: hasEpic ? AppColors.epicPurple.withOpacity(0.5) : AppColors.darkCardBorder,
+        color: hasEpic
+            ? AppColors.epicPurple.withValues(alpha: 0.5)
+            : AppColors.darkCardBorder,
       ),
       onPressed: () => _showTraitModal(context, ref),
     );

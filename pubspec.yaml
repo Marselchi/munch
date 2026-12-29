@@ -29,6 +29,8 @@ dependencies:
   wakelock_plus: ^1.8.2
   logging: ^1.3.0
   intl: ^0.20.3
+  tesseract_ocr: ^0.6.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -47,3 +49,5 @@ flutter:
 
   assets:
     - assets/rules/v1/
+    - assets/tessdata_config.json
+    - assets/tessdata/

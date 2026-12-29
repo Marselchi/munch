@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../sync/server/host_session_engine.dart';
 
@@ -23,10 +24,14 @@ class PendingRequestsCard extends StatelessWidget {
     }
 
     return Card(
-      color: const Color(0xFF2E241E),
+      color: const Color(0xFF28221A),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.secondaryAmber, width: 1.5),
+        side: BorderSide(
+          color: AppColors.secondaryAmber.withValues(alpha: 0.7),
+          width: 1.2,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -41,12 +46,16 @@ class PendingRequestsCard extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Запросы на изменение уровня (${requests.length})',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                Expanded(
+                  child: Text(
+                    'Запросы на изменение уровня (${requests.length})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -56,10 +65,8 @@ class PendingRequestsCard extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: requests.length,
-              separatorBuilder: (_, __) => const Divider(
-                color: AppColors.darkCardBorder,
-                height: 16,
-              ),
+              separatorBuilder: (_, _) =>
+                  const Divider(color: AppColors.darkCardBorder, height: 16),
               itemBuilder: (context, index) {
                 final req = requests[index];
                 final name = getPlayerName(req.playerId);
@@ -75,12 +82,16 @@ class PendingRequestsCard extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: AppColors.textPrimary,
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -90,7 +101,9 @@ class PendingRequestsCard extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryGold.withOpacity(0.2),
+                                  color: AppColors.primaryGold.withValues(
+                                    alpha: 0.16,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(

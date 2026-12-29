@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class EmptyState extends StatelessWidget {
@@ -26,7 +27,7 @@ class EmptyState extends StatelessWidget {
             Icon(
               icon,
               size: 64,
-              color: AppColors.textMuted.withOpacity(0.6),
+              color: AppColors.textMuted.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 16),
             Text(
@@ -49,10 +50,7 @@ class EmptyState extends StatelessWidget {
                 ),
               ),
             ],
-            if (action != null) ...[
-              const SizedBox(height: 20),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 20), action!],
           ],
         ),
       ),

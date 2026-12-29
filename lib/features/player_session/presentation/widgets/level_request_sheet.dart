@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/animated_stat_text.dart';
 import '../../../../core/widgets/reason_chip.dart';
 import '../../../../sync/protocol/models.dart';
 
 class LevelRequestSheet extends StatefulWidget {
   final Player player;
   final int maxLevel;
-  final void Function({
-    int? delta,
-    int? setValue,
-    required LevelReason reason,
-  }) onConfirm;
+  final void Function({int? delta, int? setValue, required LevelReason reason})
+  onConfirm;
 
   const LevelRequestSheet({
     super.key,
@@ -28,19 +28,19 @@ class LevelRequestSheet extends StatefulWidget {
       int? delta,
       int? setValue,
       required LevelReason reason,
-    }) onConfirm,
+    })
+    onConfirm,
   }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: AppTheme.sheetAnimationStyle,
       backgroundColor: AppColors.darkSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: LevelRequestSheet(
           player: player,
           maxLevel: maxLevel,
@@ -70,195 +70,242 @@ class _LevelRequestSheetState extends State<LevelRequestSheet> {
     final isValidBounds =
         targetLevel >= AppConstants.minLevel && targetLevel <= widget.maxLevel;
     final isLevelChanged = targetLevel != currentLevel;
-    final isReasonValid = _reason.kind != ReasonKind.other ||
+    final isReasonValid =
+        _reason.kind != ReasonKind.other ||
         (_reason.customText != null && _reason.customText!.trim().isNotEmpty);
 
     final canConfirm = isValidBounds && isLevelChanged && isReasonValid;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Запрос изменения уровня',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.darkCardBorder,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close, color: AppColors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // Target level preview
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.darkCard,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primaryGold, width: 2),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$currentLevel',
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Icon(
-                      Icons.arrow_forward,
-                      color: AppColors.primaryGold,
-                      size: 28,
-                    ),
-                  ),
-                  Text(
-                    '$targetLevel',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: targetLevel > currentLevel
-                          ? AppColors.accentGreen
-                          : (targetLevel < currentLevel
-                              ? AppColors.accentCrimson
-                              : AppColors.textPrimary),
-                    ),
-                  ),
-                ],
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: !_isSetMode && _selectedDelta == -1
-                        ? AppColors.accentCrimson.withOpacity(0.2)
-                        : null,
-                    side: BorderSide(
-                      color: !_isSetMode && _selectedDelta == -1
-                          ? AppColors.accentCrimson
-                          : AppColors.darkCardBorder,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Запрос изменения уровня',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _isSetMode = false;
-                      _selectedDelta = -1;
-                    });
-                  },
-                  child: const Text('−1 Уровень'),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: !_isSetMode && _selectedDelta == 1
-                        ? AppColors.accentGreen.withOpacity(0.2)
-                        : null,
-                    side: BorderSide(
-                      color: !_isSetMode && _selectedDelta == 1
-                          ? AppColors.accentGreen
-                          : AppColors.darkCardBorder,
-                    ),
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _isSetMode = false;
-                      _selectedDelta = 1;
-                    });
-                  },
-                  child: const Text('+1 Уровень'),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close, color: AppColors.textMuted),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: _isSetMode
-                        ? AppColors.primaryGold.withOpacity(0.2)
-                        : null,
-                    side: BorderSide(
-                      color: _isSetMode
-                          ? AppColors.primaryGold
-                          : AppColors.darkCardBorder,
-                    ),
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _isSetMode = true;
-                      _customValue ??= currentLevel;
-                    });
-                  },
-                  child: const Text('Задать'),
-                ),
-              ),
-            ],
-          ),
-          if (_isSetMode) ...[
+              ],
+            ),
             const SizedBox(height: 12),
-            Slider(
-              value: (_customValue ?? currentLevel).toDouble(),
-              min: AppConstants.minLevel.toDouble(),
-              max: widget.maxLevel.toDouble(),
-              divisions: widget.maxLevel - AppConstants.minLevel,
-              label: '${_customValue ?? currentLevel}',
-              activeColor: AppColors.primaryGold,
-              onChanged: (val) {
+            // Target level preview
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.darkCard,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.primaryGold.withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$currentLevel',
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        color: AppColors.primaryGold,
+                        size: 28,
+                      ),
+                    ),
+                    AnimatedStatText(
+                      value: targetLevel,
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: targetLevel > currentLevel
+                            ? AppColors.accentGreen
+                            : (targetLevel < currentLevel
+                                  ? AppColors.accentCrimson
+                                  : AppColors.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      backgroundColor: !_isSetMode && _selectedDelta == -1
+                          ? AppColors.accentCrimson.withValues(alpha: 0.18)
+                          : null,
+                      side: BorderSide(
+                        color: !_isSetMode && _selectedDelta == -1
+                            ? AppColors.accentCrimson
+                            : AppColors.darkCardBorder,
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isSetMode = false;
+                        _selectedDelta = -1;
+                      });
+                    },
+                    child: const Text(
+                      '−1 Уровень',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      backgroundColor: !_isSetMode && _selectedDelta == 1
+                          ? AppColors.accentGreen.withValues(alpha: 0.18)
+                          : null,
+                      side: BorderSide(
+                        color: !_isSetMode && _selectedDelta == 1
+                            ? AppColors.accentGreen
+                            : AppColors.darkCardBorder,
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isSetMode = false;
+                        _selectedDelta = 1;
+                      });
+                    },
+                    child: const Text(
+                      '+1 Уровень',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      backgroundColor: _isSetMode
+                          ? AppColors.primaryGold.withValues(alpha: 0.18)
+                          : null,
+                      side: BorderSide(
+                        color: _isSetMode
+                            ? AppColors.primaryGold
+                            : AppColors.darkCardBorder,
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isSetMode = true;
+                        _customValue ??= currentLevel;
+                      });
+                    },
+                    child: const Text(
+                      'Задать',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: _isSetMode
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Slider(
+                        value: (_customValue ?? currentLevel).toDouble(),
+                        min: AppConstants.minLevel.toDouble(),
+                        max: widget.maxLevel.toDouble(),
+                        divisions: widget.maxLevel - AppConstants.minLevel,
+                        label: '${_customValue ?? currentLevel}',
+                        activeColor: AppColors.primaryGold,
+                        onChanged: (val) {
+                          setState(() {
+                            _customValue = val.round();
+                          });
+                        },
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+            const SizedBox(height: 16),
+            ReasonSelector(
+              initialReason: _reason,
+              onChanged: (reason) {
                 setState(() {
-                  _customValue = val.round();
+                  _reason = reason;
                 });
               },
             ),
-          ],
-          const SizedBox(height: 16),
-          ReasonSelector(
-            initialReason: _reason,
-            onChanged: (reason) {
-              setState(() {
-                _reason = reason;
-              });
-            },
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: canConfirm
-                ? () {
-                    if (_isSetMode) {
-                      widget.onConfirm(
-                        setValue: _customValue,
-                        reason: _reason,
-                      );
-                    } else {
-                      widget.onConfirm(
-                        delta: _selectedDelta,
-                        reason: _reason,
-                      );
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: canConfirm
+                  ? () {
+                      if (_isSetMode) {
+                        widget.onConfirm(
+                          setValue: _customValue,
+                          reason: _reason,
+                        );
+                      } else {
+                        widget.onConfirm(
+                          delta: _selectedDelta,
+                          reason: _reason,
+                        );
+                      }
+                      Navigator.of(context).pop();
                     }
-                    Navigator.of(context).pop();
-                  }
-                : null,
-            child: const Text('Отправить запрос ведущему'),
-          ),
-        ],
+                  : null,
+              child: const Text('Отправить запрос ведущему'),
+            ),
+          ],
+        ),
       ),
     );
   }

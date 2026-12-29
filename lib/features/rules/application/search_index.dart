@@ -1,11 +1,8 @@
 import '../../../core/utils/normalize.dart';
 import '../domain/rules_entities.dart';
+import 'glossary_service.dart';
 
-enum TextSourceKind {
-  entityRule,
-  epicRule,
-  generalBlock,
-}
+enum TextSourceKind { entityRule, epicRule, generalBlock }
 
 class EntityRecord {
   final RuleEntity entity;
@@ -106,7 +103,8 @@ class SearchIndex {
         // Entity rule sections
         for (var i = 0; i < entity.ruleSections.length; i++) {
           final section = entity.ruleSections[i];
-          final raw = '${section.heading ?? ""}: ${section.text}';
+          final cleanText = GlossaryService.stripMarkup(section.text);
+          final raw = '${section.heading ?? ""}: $cleanText';
           final norm = StringNormalizer.normalize(raw);
           final tokens = StringNormalizer.tokenize(raw);
 
@@ -114,7 +112,8 @@ class SearchIndex {
             recordId: '${entity.id}.section.$i',
             ownerEntityId: entity.id,
             source: TextSourceKind.entityRule,
-            title: '${entity.title}${section.heading != null ? " — ${section.heading}" : ""}',
+            title:
+                '${entity.title}${section.heading != null ? " — ${section.heading}" : ""}',
             rawText: raw,
             normText: norm,
             tokens: tokens,
@@ -126,7 +125,8 @@ class SearchIndex {
         if (entity.epic != null) {
           for (var i = 0; i < entity.epic!.ruleSections.length; i++) {
             final section = entity.epic!.ruleSections[i];
-            final raw = 'Эпик: ${section.heading ?? ""}: ${section.text}';
+            final cleanText = GlossaryService.stripMarkup(section.text);
+            final raw = 'Эпик: ${section.heading ?? ""}: $cleanText';
             final norm = StringNormalizer.normalize(raw);
             final tokens = StringNormalizer.tokenize(raw);
 
@@ -146,7 +146,8 @@ class SearchIndex {
 
       // Index General Rule Blocks
       for (final block in bundle.ruleBlocks) {
-        final raw = '${block.title}. ${block.text}';
+        final cleanText = GlossaryService.stripMarkup(block.text);
+        final raw = '${block.title}. $cleanText';
         final norm = StringNormalizer.normalize(raw);
         final tokens = StringNormalizer.tokenize(raw);
 
