@@ -650,7 +650,7 @@ abstract final class GlossaryData {
         'милосердие',
         'charity',
       ],
-      definition: 'Финальная фаза хода: сброс карт с руки сверх лимита (5 карт) игрокам с наименьшим уровнем.',
+      definition: 'Финальная фаза хода: отдача лишних карт с руки сверх лимита (5 карт; Дварфу — 6) игрокам с наименьшим уровнем.',
       ruleBlockId: 'core.rules.charity',
       category: 'core',
       originPack: 'Классический Манчкин',

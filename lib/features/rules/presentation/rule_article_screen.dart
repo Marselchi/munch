@@ -4,6 +4,7 @@ import 'package:munchkin_companion/core/theme/app_colors.dart';
 import 'package:munchkin_companion/core/theme/app_theme.dart';
 
 import '../domain/rules_entities.dart';
+import '../application/glossary_service.dart';
 import 'entity_detail_screen.dart';
 import 'widgets/interactive_rule_text.dart';
 
@@ -43,7 +44,8 @@ class RuleArticleScreen extends StatelessWidget {
             icon: const Icon(Icons.copy, size: 20),
             tooltip: 'Скопировать текст правила',
             onPressed: () {
-              Clipboard.setData(ClipboardData(text: '$title\n\n$content'));
+              final cleanText = GlossaryService.stripMarkup(content);
+              Clipboard.setData(ClipboardData(text: '$title\n\n$cleanText'));
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Текст правила скопирован в буфер обмена'),

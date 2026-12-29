@@ -313,17 +313,17 @@ def main():
             data = json.load(f)
         for b in data.get('ruleBlocks', []):
             t = b.get('text', '').strip()
-            if t:
+            if t and '[[' not in t:
                 texts.add(t)
         for e in data.get('entities', []):
             for s in e.get('ruleSections', []):
                 t = s.get('text', '').strip()
-                if t:
+                if t and '[[' not in t:
                     texts.add(t)
             if e.get('epic'):
                 for s in e['epic'].get('ruleSections', []):
                     t = s.get('text', '').strip()
-                    if t:
+                    if t and '[[' not in t:
                         texts.add(t)
 
     print(f'Processing {len(texts)} texts...')

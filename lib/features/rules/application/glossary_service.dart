@@ -8,25 +8,36 @@ class TextSpanItem {
   final String text;
   final RuleTerm? matchedTerm;
   final String? linkedEntityId;
+  final String? linkedRuleBlockId;
 
   const TextSpanItem.text(this.text)
     : matchedTerm = null,
-      linkedEntityId = null;
+      linkedEntityId = null,
+      linkedRuleBlockId = null;
 
-  const TextSpanItem.term(this.text, this.matchedTerm) : linkedEntityId = null;
+  const TextSpanItem.term(this.text, this.matchedTerm)
+    : linkedEntityId = null,
+      linkedRuleBlockId = null;
 
   const TextSpanItem.entity(this.text, this.linkedEntityId)
-    : matchedTerm = null;
+    : matchedTerm = null,
+      linkedRuleBlockId = null;
+
+  const TextSpanItem.ruleBlock(this.text, this.linkedRuleBlockId)
+    : matchedTerm = null,
+      linkedEntityId = null;
 
   bool get isTerm => matchedTerm != null;
   bool get isEntity => linkedEntityId != null;
-  bool get isLink => isTerm || isEntity;
+  bool get isRuleBlock => linkedRuleBlockId != null;
+  bool get isLink => isTerm || isEntity || isRuleBlock;
 }
 
 class GlossaryService {
   /// Matches explicit inline smart links:
   /// - `[[Текст|term_id]]` -> glossary term link
   /// - `[[Текст|entity:card_id]]` -> direct card link
+  /// - `[[Текст|block:rule_block_id]]` -> direct rule article link
   static final RegExp _explicitLinkRegex = RegExp(
     r'\[\[([^\]|]+)\|([^\]]+)\]\]',
   );
@@ -56,6 +67,10 @@ class GlossaryService {
   /// Formats an explicit inline link to a rule card (`RuleEntity`).
   static String formatEntityLink(String label, String entityId) =>
       '[[$label|entity:$entityId]]';
+
+  /// Formats an explicit inline link to a rule article (`RuleBlock`).
+  static String formatRuleBlockLink(String label, String ruleBlockId) =>
+      '[[$label|block:$ruleBlockId]]';
 
   void registerTerm(RuleTerm term) {
     _termsById[term.id] = term;
@@ -143,11 +158,11 @@ class GlossaryService {
 
   List<RuleTerm> get allTerms => _termsById.values.toList();
 
-  /// Tokenizes [rawText] into plain text spans, glossary term links, and
-  /// explicit card links.
+  /// Tokenizes [rawText] into plain text spans, glossary term links,
+  /// explicit card links, and explicit rule article links.
   ///
-  /// 1. Explicit `[[label|term_id]]` / `[[label|entity:id]]` markers are parsed
-  ///    first so user-edited smart links always survive edits and LAN sync.
+  /// 1. Explicit `[[label|term_id]]` / `[[label|entity:id]]` / `[[label|block:id]]`
+  ///    markers are parsed first so smart links always survive edits and LAN sync.
   /// 2. Plain text without explicit markers uses the precomputed static index
   ///    (O(1) lookup) when available.
   /// 3. Edited or unindexed segments fall back to deterministic dynamic alias +
@@ -187,6 +202,13 @@ class GlossaryService {
         final entityId = target.substring('entity:'.length).trim();
         if (entityId.isNotEmpty && label.isNotEmpty) {
           result.add(TextSpanItem.entity(label, entityId));
+        } else {
+          result.add(TextSpanItem.text(label));
+        }
+      } else if (target.startsWith('block:')) {
+        final ruleBlockId = target.substring('block:'.length).trim();
+        if (ruleBlockId.isNotEmpty && label.isNotEmpty) {
+          result.add(TextSpanItem.ruleBlock(label, ruleBlockId));
         } else {
           result.add(TextSpanItem.text(label));
         }

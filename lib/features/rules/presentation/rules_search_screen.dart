@@ -8,6 +8,7 @@ import 'package:munchkin_companion/core/theme/app_theme.dart';
 import 'package:munchkin_companion/core/utils/debouncer.dart';
 import 'package:munchkin_companion/core/widgets/empty_state.dart';
 
+import '../application/glossary_service.dart';
 import '../application/rules_controller.dart';
 import '../domain/rules_entities.dart';
 import 'card_editor_screen.dart';
@@ -46,6 +47,8 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
   String _entityCategoryFilter = 'all';
 
   static const Set<String> _setupBlockIds = {
+    'guide.buhich.main',
+    'guide.buhich.expanded',
     'guide.must_read.all_expansions',
     'exp6.dungeons.activation_guide',
     'spinoff.apocalypse.activation_guide',
@@ -55,6 +58,11 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
     'core.rules.setup',
     'core.rules.epic',
   };
+
+  static const List<String> _pinnedGuideIds = [
+    'guide.buhich.main',
+    'guide.must_read.all_expansions',
+  ];
 
   @override
   void initState() {
@@ -203,15 +211,20 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
       // 2. Search query
       if (q.isEmpty) return true;
       if (b.title.toLowerCase().contains(q)) return true;
-      if (b.text.toLowerCase().contains(q)) return true;
+      if (GlossaryService.stripMarkup(b.text).toLowerCase().contains(q)) {
+        return true;
+      }
       if (getSetBadge(b.setId).toLowerCase().contains(q)) return true;
       return false;
     }).toList();
 
-    // Pin «Желательно прочитать» at the very top
+    // Pin «Я бухич» and «Желательно прочитать» at the very top
     result.sort((a, b) {
-      if (a.id == 'guide.must_read.all_expansions') return -1;
-      if (b.id == 'guide.must_read.all_expansions') return 1;
+      final aPin = _pinnedGuideIds.indexOf(a.id);
+      final bPin = _pinnedGuideIds.indexOf(b.id);
+      if (aPin != -1 && bPin != -1) return aPin.compareTo(bPin);
+      if (aPin != -1) return -1;
+      if (bPin != -1) return 1;
       return 0;
     });
 
@@ -257,7 +270,9 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
     return coreBlocks.where((b) {
       if (q.isEmpty) return true;
       if (b.title.toLowerCase().contains(q)) return true;
-      if (b.text.toLowerCase().contains(q)) return true;
+      if (GlossaryService.stripMarkup(b.text).toLowerCase().contains(q)) {
+        return true;
+      }
       return false;
     }).toList();
   }
@@ -561,18 +576,34 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                     final setBadge = getSetBadge(block.setId);
                     final setColor = getSetColor(block.setId);
                     final isSetup = _isSetupOrActivationBlock(block);
+                    final isBuhichMain = block.id == 'guide.buhich.main';
+                    final isBuhichExpanded = block.id == 'guide.buhich.expanded';
                     final isMustRead =
                         block.id == 'guide.must_read.all_expansions';
+                    final isPinned = _pinnedGuideIds.contains(block.id);
+                    final pinnedBadgeLabel = isBuhichMain
+                        ? 'КРАТКИЙ ГАЙД'
+                        : 'ГЛАВНОЕ РУКОВОДСТВО';
+                    final articleBadge = isBuhichMain
+                        ? 'Краткий гайд'
+                        : isBuhichExpanded
+                        ? 'Расширенный гайд'
+                        : isMustRead
+                        ? 'Ключевое руководство'
+                        : setBadge;
+                    final displayBadge = isBuhichExpanded
+                        ? 'Расширенный гайд'
+                        : setBadge;
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                         side: BorderSide(
-                          color: isMustRead
+                          color: isPinned
                               ? AppColors.primaryGold
                               : AppColors.darkCardBorder,
-                          width: isMustRead ? 1.6 : 1,
+                          width: isPinned ? 1.6 : 1,
                         ),
                       ),
                       child: InkWell(
@@ -580,9 +611,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                           _openRuleArticle(
                             title: block.title,
                             content: block.text,
-                            badge: isMustRead
-                                ? 'Ключевое руководство'
-                                : setBadge,
+                            badge: articleBadge,
                           );
                         },
                         borderRadius: BorderRadius.circular(14),
@@ -601,7 +630,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                       crossAxisAlignment:
                                           WrapCrossAlignment.center,
                                       children: [
-                                        if (isMustRead)
+                                        if (isPinned)
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 8,
@@ -617,18 +646,18 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                                     .withValues(alpha: 0.7),
                                               ),
                                             ),
-                                            child: const Row(
+                                            child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(
+                                                const Icon(
                                                   Icons.star,
                                                   size: 12,
                                                   color: AppColors.primaryGold,
                                                 ),
-                                                SizedBox(width: 4),
+                                                const SizedBox(width: 4),
                                                 Text(
-                                                  'ГЛАВНОЕ РУКОВОДСТВО',
-                                                  style: TextStyle(
+                                                  pinnedBadgeLabel,
+                                                  style: const TextStyle(
                                                     fontSize: 10.5,
                                                     fontWeight: FontWeight.bold,
                                                     color:
@@ -657,7 +686,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                               ),
                                             ),
                                             child: Text(
-                                              setBadge,
+                                              displayBadge,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
@@ -665,7 +694,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                                               ),
                                             ),
                                           ),
-                                        if (isSetup && !isMustRead)
+                                        if (isSetup && !isPinned)
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 6,
@@ -718,16 +747,16 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                               Text(
                                 block.title,
                                 style: TextStyle(
-                                  fontSize: isMustRead ? 16.5 : 15.5,
+                                  fontSize: isPinned ? 16.5 : 15.5,
                                   fontWeight: FontWeight.bold,
-                                  color: isMustRead
+                                  color: isPinned
                                       ? AppColors.primaryGold
                                       : AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                block.text,
+                                GlossaryService.stripMarkup(block.text),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -962,7 +991,7 @@ class _RulesSearchScreenState extends ConsumerState<RulesSearchScreen>
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                block.text,
+                                GlossaryService.stripMarkup(block.text),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

@@ -25,7 +25,7 @@ abstract final class StaticGlossarySpans {
     "+1 к броску кубика при смывке.": [
       StaticSpan(start: 23, end: 29, termId: 'term_runaway'),
     ],
-    "+1 против любого монстра; чтобы не стать Культистом, брось кубик и сбрось столько карт, сколько выпало (PDF стр. 11).": [
+    "+1 против любого монстра. Когда карта требует стать Культистом, брось кубик и сбрось столько карт, сколько выпало, чтобы избежать этого.": [
       StaticSpan(start: 17, end: 24, termId: 'term_monster'),
     ],
     "+1 только к смывке (не складывается, боевого бонуса +2 нет).": [
@@ -69,7 +69,7 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 61, end: 69, termId: 'term_monster'),
       StaticSpan(start: 78, end: 84, termId: 'term_level'),
     ],
-    "1. Класс Культист: В отличие от других классов, из Культизма НЕЛЬЗЯ выйти добровольно! Карты Проклятий и Непотребств часто насильно обращают манчкинов в Культистов. Если в колоде заканчиваются карты Культиста, следующий обращенный забирает карту у текущего культиста с наивысшим уровнем.\n\n2. Конец света Древних: Если ВСЕ игроки за столом стали Культистами, игра немедленно заканчивается победой того культиста, у которого наивысший Уровень!\n\n3. Карты Безумия: Дают постоянные безумные штрафы и причуды, даже после смерти, пока не сняты отменой проклятий или спецкартами или специальными картами.": [
+    "1. Класс Культист: В отличие от других классов, из Культизма НЕЛЬЗЯ выйти добровольно! Карты Проклятий и Непотребств часто насильно обращают манчкинов в Культистов. Если в колоде заканчиваются карты Культиста, следующий обращенный забирает карту у текущего культиста с наивысшим уровнем.\n\n2. Конец света Древних: Если ВСЕ игроки за столом стали Культистами, игра немедленно заканчивается победой того культиста, у которого наивысший Уровень!\n\n3. Карты Безумия: Дают постоянные безумные штрафы и причуды, даже после смерти, пока не сняты отменой проклятий или специальными картами.": [
       StaticSpan(start: 3, end: 8, termId: 'term_class'),
       StaticSpan(start: 39, end: 46, termId: 'term_class'),
       StaticSpan(start: 93, end: 102, termId: 'term_curse'),
@@ -99,7 +99,7 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 800, end: 806, termId: 'term_steed'),
       StaticSpan(start: 838, end: 852, termId: 'term_big_item'),
     ],
-    "1. Скакуны (Манчкин 4): Обычно не более 1 Скакуна. Скакун считается Большой шмоткой, но НЕ занимает лимит Больших шмоток. Модификатор смывки Скакуна заменяет твой собственный; если это штраф — можно сбросить Скакуна ДО броска, чтобы избежать штрафа (автосмывки нет!). На Скакунов действуют Усилители шмоток.\n\n2. Наёмники (Манчкин 4 & 5): 1 Наёмник может нести 1 дополнительную шмотку (даже Большую или запрещённую) и давать её бонус. В любой момент боя можно пожертвовать Наёмником ради гарантированной автоматической смывки от всех монстров!": [
+    "1. Скакуны (Манчкин 4): Обычно не более 1 Скакуна. Скакун считается Большой шмоткой, но НЕ занимает лимит Больших шмоток. Модификатор смывки Скакуна заменяет твой собственный; если это штраф — можно сбросить Скакуна ДО броска, чтобы избежать штрафа (автосмывки нет!). На Скакунов действуют Усилители шмоток.\n\n2. Наёмники (Манчкин 4 & 5): 1 Наёмник может нести 1 дополнительную шмотку (даже Большую или запрещённую) и давать её бонус. В любой момент боя можно пожертвовать Наёмником ради гарантированной автоматической смывки (в 1e — от всех монстров; в 2.0 — даёт +1 и автосмывку от любого одного монстра).": [
       StaticSpan(start: 3, end: 10, termId: 'term_steed'),
       StaticSpan(start: 42, end: 49, termId: 'term_steed'),
       StaticSpan(start: 51, end: 57, termId: 'term_steed'),
@@ -116,10 +116,8 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 449, end: 452, termId: 'term_combat'),
       StaticSpan(start: 472, end: 481, termId: 'term_hireling'),
       StaticSpan(start: 518, end: 524, termId: 'term_runaway'),
-      StaticSpan(start: 533, end: 541, termId: 'term_monster'),
-    ],
-    "6 допустимых комбинаций (3 броника НЕ входят!): 3 головняка / 3 обувки / 2+2 / 2 доп. руки / 2 головняка+1 рука / 2 обувки+1 рука. Можно переключать вне боя (PDF стр. 17).": [
-      StaticSpan(start: 153, end: 156, termId: 'term_combat'),
+      StaticSpan(start: 541, end: 549, termId: 'term_monster'),
+      StaticSpan(start: 597, end: 604, termId: 'term_monster'),
     ],
     "«Манчкин 10: Искривляние времени» — классическое расширение из 112 стандартных карт Дверей и Сокровищ на тему истории, путешествий во времени и анахронизмов (отдельных правил временных порталов или парадоксов нет). В наборе много Усилителей шмоток: даже если на них указана цена, их нельзя выложить или продать отдельно — только прикрепить к уже активной шмотке (переносить на другую шмотку нельзя).": [
       StaticSpan(start: 93, end: 101, termId: 'term_treasure'),
@@ -240,6 +238,12 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 2, end: 5, termId: 'term_combat'),
       StaticSpan(start: 62, end: 73, termId: 'term_combat_strength'),
     ],
+    "В бою сбрось всю руку (мин. 2 карты), чтобы запутать 1 монстра и передать его соседу слева (он присоединится к следующей открытой двери соседа). В этом бою нельзя просить о помощи и нет бонуса +2 за бой в одиночку.": [
+      StaticSpan(start: 2, end: 5, termId: 'term_combat'),
+      StaticSpan(start: 55, end: 62, termId: 'term_monster'),
+      StaticSpan(start: 152, end: 155, termId: 'term_combat'),
+      StaticSpan(start: 199, end: 202, termId: 'term_combat'),
+    ],
     "В бою ты можешь сбросить до 3 карт. Каждая сброшенная карта дает бонус +1 к твоей боевой силе (в редакции 2.0 дает +3).": [
       StaticSpan(start: 2, end: 5, termId: 'term_combat'),
       StaticSpan(start: 82, end: 93, termId: 'term_combat_strength'),
@@ -261,9 +265,9 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 172, end: 175, termId: 'term_combat'),
       StaticSpan(start: 317, end: 325, termId: 'term_monster'),
     ],
-    "В конце своего хода посчитай карты в руке. Максимальный лимит руки равен 5 картам (для Дварфа — 6). Если карт больше лимита, отдай лишние карты живому игроку с наименьшим уровнем. Если таких игроков несколько, раздели карты поровну. Если ты сам являешься игроком с наименьшим уровнем, лишние карты просто сбрасываются в сброс.": [
-      StaticSpan(start: 171, end: 178, termId: 'term_level'),
-      StaticSpan(start: 276, end: 283, termId: 'term_level'),
+    "В конце своего хода посчитай карты в руке. Максимальный лимит руки равен 5 картам (для Дварфа — 6). Если карт больше лимита, отдай лишние карты игроку с наименьшим уровнем. Если таких игроков несколько, раздели карты как можно ровнее (остаток решаешь сам). Если ты сам являешься игроком с наименьшим уровнем (или делишь минимум), лишние карты просто сбрасываются в сброс.": [
+      StaticSpan(start: 164, end: 171, termId: 'term_level'),
+      StaticSpan(start: 300, end: 307, termId: 'term_level'),
     ],
     "В коробке Манчкин 2.0 всего 150 карт и 6 памяток. Полные тексты, опубликованные в официальных правилах 2.0 (v1.01, октябрь 2026):\n\n• Роли — Классы (4): Воин (Warrior), Клирик (Cleric), Вор (Thief), Волшебник (Wizard — требует сверки с физической картой).\n• Роли — Расы (4): Хафлинг (Halfling), Дварф (Dwarf), Эльф (Elf — требует сверки), Человек (Human — без карты).\n• Модификаторы / спутники: Супер Манчкин (Super Munchkin), Наёмник (Hireling, +1, несёт шмотку, автосмывка), Чит! (Cheat!), Убей Наёмника (Kill the Hireling), Сундук сокровищ (Treasure Chest — при убийстве монстра бери монеты и Сокровища верхнего монстра из сброса Дверей).\n• Получи уровень: Invoke Obscure Rules (и другие).\n• Усилители монстров: Baby (−5, −1 Сокровище мин. 1), Enraged (+5, +1 Сокровище), Ancient (+10, +2 Сокровища), Mate (копия монстра со всеми его усилителями).\n• Монстры из примеров: Lawyer (Ур. 6, 2 Сокр., 400 GP; не атакует Вора), Bigfoot (Ур. 12, 3 Сокр., 200 GP; +3 vs Дварфы/Хафлинги), Mr. Bones (Ур. 2, Андед, 1 Сокр., 200 GP; −1 уровень при смывке), Maul Rat (Ур. 1, 1 Сокр., 100 GP; +3 vs Клирики), Wannabe Vampire (Ур. 12, 3 Сокр., 300 GP; Клирик может прогнать без уровня).\n• Шмотки из примеров: Mace of Sharpness (600 GP, только Клирик, +4), Freezing Explosive Potion (100 GP, разовая, +3), Boots of Running Really Fast (400 GP, +2 к смывке), Potion of General Awesomeness.\n• Проклятия из примеров: Vaporware! (сбрось Большую шмотку), Hole in Pocket! (потеряй все монеты), Zapped! (потеряй уровень), Truly Obnoxious (потеряй лучшую шмотку), Chicken on Your Head! (−1 ко всем броскам), Shoe Glue! (потеряй Обувку).\n\nНедостающие карты из 150-карточной коробки можно в любой момент добавить кнопкой «+» на вкладке сущностей или отсканировать камерой (офлайн OCR) — ведущий автоматически разошлёт изменения всему столу.": [
       StaticSpan(start: 140, end: 146, termId: 'term_class'),
@@ -301,7 +305,7 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 215, end: 221, termId: 'term_runaway'),
       StaticSpan(start: 238, end: 245, termId: 'term_ship'),
     ],
-    "В любой момент своего хода, даже в бою, можешь обменять свой Корабль на верхний Корабль из сброса с сохранением всех усилителей (PDF стр. 9).": [
+    "В любой момент своего хода, даже в бою, можешь обменять свой Корабль на верхний Корабль из сброса с сохранением всех усилителей.": [
       StaticSpan(start: 35, end: 38, termId: 'term_combat'),
       StaticSpan(start: 61, end: 68, termId: 'term_ship'),
       StaticSpan(start: 80, end: 87, termId: 'term_ship'),
@@ -413,12 +417,14 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 314, end: 323, termId: 'term_treasure'),
       StaticSpan(start: 325, end: 331, termId: 'term_item'),
     ],
-    "Включает также второй вариант: сбросить монстра + 1 карту, чтобы взять Проклятие в руку (PDF стр. 19).": [
-      StaticSpan(start: 40, end: 47, termId: 'term_monster'),
-      StaticSpan(start: 71, end: 80, termId: 'term_curse'),
-    ],
     "Вместо «Смерти» ты просто теряешь уровень.": [
       StaticSpan(start: 34, end: 41, termId: 'term_level'),
+    ],
+    "Вместо боя с любым монстром сбрось 3 карты и сделай его своим дроном (без уровня, Сокровищ и бонуса +2). Сбрось дрона ради автосмывки или отмены Ловушки.": [
+      StaticSpan(start: 7, end: 10, termId: 'term_combat'),
+      StaticSpan(start: 19, end: 27, termId: 'term_monster'),
+      StaticSpan(start: 74, end: 80, termId: 'term_level'),
+      StaticSpan(start: 82, end: 90, termId: 'term_treasure'),
     ],
     "Вместо боя с монстром 5-го уровня или ниже ты можешь приручить его и сделать своим Питомцем (если у тебя его ещё нет). Позже питомец сбрасывается ради разового боевого бонуса, равного уровню монстра, либо натравливается на другого игрока как Бродячая тварь. При утрате статуса человека или эпического статуса питомец убегает.": [
       StaticSpan(start: 7, end: 10, termId: 'term_combat'),
@@ -442,23 +448,27 @@ abstract final class StaticGlossarySpans {
     "Враги не получают против Умника (и его второго Класса) никаких особых сил или бонусов.": [
       StaticSpan(start: 47, end: 53, termId: 'term_class'),
     ],
+    "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. В бою с несколькими монстрами, чей суммарный уровень более чем вдвое превышает твой уровень (или сумму уровней манчкинов в бою), ты можешь автоматически смыться сам (второй манчкин — нет).": [
+      StaticSpan(start: 14, end: 20, termId: 'term_class'),
+      StaticSpan(start: 55, end: 60, termId: 'term_style'),
+      StaticSpan(start: 64, end: 67, termId: 'term_combat'),
+      StaticSpan(start: 82, end: 91, termId: 'term_monster'),
+      StaticSpan(start: 107, end: 114, termId: 'term_level'),
+      StaticSpan(start: 146, end: 153, termId: 'term_level'),
+      StaticSpan(start: 165, end: 172, termId: 'term_level'),
+      StaticSpan(start: 185, end: 188, termId: 'term_combat'),
+      StaticSpan(start: 215, end: 222, termId: 'term_runaway'),
+    ],
     "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. В любой момент игры ты имеешь право посмотреть карты в руке твоих соседей справа и слева, а также любые карты, которые они берут в закрытую.": [
       StaticSpan(start: 14, end: 20, termId: 'term_class'),
       StaticSpan(start: 55, end: 60, termId: 'term_style'),
     ],
-    "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. Сбрось ВСЮ руку (мин. 3 карты), чтобы убрать 1 монстра (считается убийством; если убегаешь от остальных — 1 уровень и 0 Сокровищ, PDF стр. 12).": [
+    "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. Сбрось всю руку (мин. 3 карты), чтобы убрать 1 монстра (считается убийством; если бежишь от остальных — 1 уровень и 0 Сокровищ).": [
       StaticSpan(start: 14, end: 20, termId: 'term_class'),
       StaticSpan(start: 55, end: 60, termId: 'term_style'),
       StaticSpan(start: 109, end: 116, termId: 'term_monster'),
-      StaticSpan(start: 170, end: 177, termId: 'term_level'),
-      StaticSpan(start: 182, end: 190, termId: 'term_treasure'),
-    ],
-    "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. Свойство Ниндзя: только ПРОТИВ НЕСКОЛЬКИХ монстров, когда удвоенный УРОВЕНЬ (не боевая сила!) позволяет сбежать только тебе (PDF стр. 12).": [
-      StaticSpan(start: 14, end: 20, termId: 'term_class'),
-      StaticSpan(start: 55, end: 60, termId: 'term_style'),
-      StaticSpan(start: 104, end: 112, termId: 'term_monster'),
-      StaticSpan(start: 130, end: 137, termId: 'term_level'),
-      StaticSpan(start: 142, end: 153, termId: 'term_combat_strength'),
+      StaticSpan(start: 168, end: 175, termId: 'term_level'),
+      StaticSpan(start: 180, end: 188, termId: 'term_treasure'),
     ],
     "Все эпические классы Манчкин Фу дают +1 дополнительный Стиль. Ты можешь иметь в игре сколько угодно бугаёв, напарников и наёмничков любого типа одновременно.": [
       StaticSpan(start: 14, end: 20, termId: 'term_class'),
@@ -470,87 +480,6 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 100, end: 107, termId: 'term_monster'),
       StaticSpan(start: 161, end: 170, termId: 'term_treasure'),
     ],
-    "Главное сводное руководство по ключевым правилам дополнений, Эпического Манчкина, Манчкин 2.0 и совместимости (Upgrade Guide):\n\n1. ПОДЗЕМЕЛЬЯ И ПОРТАЛЫ (Манчкин 6 / 6.5, Ктулху 4, Зомби 3)\n• Карты Подземелий двойного формата формируют ОТДЕЛЬНУЮ стопку; перед первым ходом откройте верхнее Подземелье — его правила действуют на всех.\n• Портал, открытый при вышибании двери, разыгрывается немедленно, после чего тянется замена карты Двери в открытую.\n• Портал с руки: только в свой ход вне боя, не более 1 за ход; замена карты Двери всегда берётся В ЗАКРЫТУЮ.\n• «Найти выход» (без Портала): в любой момент своего хода сбрось 4 карты с руки, открой НОВОЕ Подземелье и затем по желанию сбрось старое.\n• В игре может быть активно несколько Подземелий — их эффекты суммируются.\n\n2. ПЕЧАТИ И АПОКАЛИПСИС (Манчкин Апокалипсис)\n• Колода Печатей лежит закрытой и открывается только эффектами карт (Катастрофы, монстры).\n• КОНЕЦ СВЕТА (Седьмая печать): при открытии 7-й печати игра немедленно заканчивается. Побеждает манчкин с НАИВЫСШЕЙ суммой бонусов НАДЕТЫХ ШМОТОК (Уровень и неэкипированные шмотки НЕ считаются; Уровень — лишь тайбрейк; эффект самой 7-й печати игнорируется).\n\n3. КУЛЬТИЗМ И БЕЗУМИЕ (Манчкин Ктулху)\n• Из класса Культист нельзя выйти добровольно. Сбросить его можно только специальными картами (например, «Резкий удар по голове» / Sudden Head Blow).\n• Если ВСЕ игроки стали Культистами, побеждает Культист с наивысшим уровнем.\n• Безумие сохраняется постоянно (даже после смерти!) и снимается только отменой проклятий (Хотельное кольцо и т.п.) или специальными картами.\n\n4. ФРАКЦИИ (Манчкин Pathfinder)\n• Фракции — независимая категория (не раса/класс). Персонаж может одновременно иметь Класс, Расу и Фракцию.\n• Орды гоблинов и нежити можно подкидывать друг к другу без «Бродячей твари».\n\n5. СКАКУНЫ И НАЁМНИКИ (Манчкин 4 & 5)\n• Скакун считается Большой шмоткой, но не занимает лимит Больших шмоток. Модификатор смывки Скакуна ЗАМЕНЯЕТ твой собственный; если это штраф, Скакуна можно сбросить ДО броска, чтобы избежать этого штрафа (автосмывку Скакун НЕ даёт!).\n• Наёмник несёт 1 дополнительную шмотку (даже Большую или запрещённую) и может быть пожертвован в бою ради гарантированной автосмывки.\n\n6. СУПЕРСИЛЫ И РАНГИ (Супер Манчкин, Байтс, Зомби)\n• Суммарный ранг всех выложенных Сил не может превышать текущий Уровень персонажа.\n\n7. ЭПИЧЕСКИЙ МАНЧКИН (Epic Munchkin)\n• Официальный лимит — 20 уровень (приложение и особые карты допускают до 22).\n• В Эпическом Манчкине 10-й уровень НЕ требует убийства монстра.\n• На 10–19 уровнях открываются эпические способности; при вышибании двери открываются ДВЕ карты Дверей сразу.\n\n8. СМЕШИВАНИЕ КОЛОД И БЫСТРАЯ ИГРА (Blenders & Fast Play)\n• Раздача: по 4 Двери и 4 Сокровища.\n• Быстрая игра: фаза 0 «Подслушивать у двери» (1 Дверь в закрытую) → «Вышибить дверь» (1 Дверь в открытую) → «Чистить нычки» (Сокровище в закрытую).\n\n9. МАНЧКИН 2.0 (ВТОРАЯ РЕДАКЦИЯ)\n• Старт без начальной руки: из карт со звёздочкой В ЛЕВОМ ВЕРХНЕМ УГЛУ раздаётся 1 Дверь (Раса или Класс) и 2 Сокровища, плюс 500 GP (5×100).\n• Фаза 1 (Подслушивать у двери): +100 GP из банка и 1 карта в закрытую (Дверь или Сокровище). Фаза 2 (Вышибить дверь): 1 Дверь в открытую (после боя переход сразу в фазу 4). Фаза 3: бой с руки, 1 Сокровище в закрытую ИЛИ кубик × 100 GP. Фаза 4 (От щедрот): лимит 5 карт (6 для Дварфа).\n• Покупка уровня за 1 000 GP — в свой ход вне боя (кроме 10-го). Совместная победа на 10-м уровне (принуждать помогать нельзя). При 6 игроках на 10-й уровень нельзя подкидывать новых монстров. Таймер споров — около 2,6 с. Пол удалён.\n\n10. ОБНОВЛЕНИЕ СТАРЫХ КАРТ ПОД 2.0 (Munchkin Upgrade Guide, июль 2026)\n• Роли: Раса, Класс, Акцент (Booty), Лояльность (Impossible), Подготовка (в июльском PDF указано Fu; в оригинале Impossible), Армия (WH40K), Моджо (Zombies), Фракция (Pathfinder).\n• Орды: Андеды, Дракон, Пришельцы, Роботы, Санта, Акулы, Хаос (WH40K), Гоблины (Pathfinder), Рой (Starfinder).\n• МОНЕТЫ ЗА СТАРЫХ МОНСТРОВ: за убийство старого монстра 1e даётся число монет (по 100 GP), равное числу Сокровищ НА ЕГО КАРТЕ. Бонусных монет за Усилители монстров и т.п. НЕ даётся!\n• Пол: уберите карты только-смены-пола (Change Sex / Chromosome Switch). Ограничения → доступны всем. Бонусы и штрафы (Yuki-Onna, Eyelash Bat) → действуют на всех! Двойное Непотребство → жертва выбирает. Упоминания пола других игроков → все игроки.\n• Спецкарты: Amazon (+3 vs без Роли; потеряй Роль или 2 уровня), Monster the GM Made Up Himself (без пола), Stick Figure (−1 уровень), Sidekick: Beautiful Assistant (просто +2), The Thing Man Was Not Meant to Know (+5 vs все в Обувке; потеряй любую Роль), Miss Ile и B-Movie Girls (+1 за каждую карту на руке).\n• Промо (закладки, футболки и др.) остаются действительны, если не запрещены; при конфликтах следуйте Upgrade Guide.": [
-      StaticSpan(start: 131, end: 141, termId: 'term_dungeon'),
-      StaticSpan(start: 144, end: 151, termId: 'term_portal'),
-      StaticSpan(start: 197, end: 207, termId: 'term_dungeon'),
-      StaticSpan(start: 289, end: 299, termId: 'term_dungeon'),
-      StaticSpan(start: 335, end: 341, termId: 'term_portal'),
-      StaticSpan(start: 451, end: 457, termId: 'term_portal'),
-      StaticSpan(start: 488, end: 491, termId: 'term_combat'),
-      StaticSpan(start: 579, end: 586, termId: 'term_portal'),
-      StaticSpan(start: 652, end: 662, termId: 'term_dungeon'),
-      StaticSpan(start: 735, end: 745, termId: 'term_dungeon'),
-      StaticSpan(start: 776, end: 782, termId: 'term_seal'),
-      StaticSpan(start: 828, end: 835, termId: 'term_seal'),
-      StaticSpan(start: 888, end: 898, termId: 'term_disaster'),
-      StaticSpan(start: 900, end: 907, termId: 'term_monster'),
-      StaticSpan(start: 933, end: 939, termId: 'term_seal'),
-      StaticSpan(start: 959, end: 965, termId: 'term_seal'),
-      StaticSpan(start: 1050, end: 1056, termId: 'term_item'),
-      StaticSpan(start: 1058, end: 1065, termId: 'term_level'),
-      StaticSpan(start: 1084, end: 1090, termId: 'term_item'),
-      StaticSpan(start: 1105, end: 1112, termId: 'term_level'),
-      StaticSpan(start: 1147, end: 1153, termId: 'term_seal'),
-      StaticSpan(start: 1184, end: 1191, termId: 'term_madness'),
-      StaticSpan(start: 1214, end: 1220, termId: 'term_class'),
-      StaticSpan(start: 1427, end: 1434, termId: 'term_level'),
-      StaticSpan(start: 1438, end: 1445, termId: 'term_madness'),
-      StaticSpan(start: 1516, end: 1525, termId: 'term_curse'),
-      StaticSpan(start: 1582, end: 1589, termId: 'term_faction'),
-      StaticSpan(start: 1613, end: 1620, termId: 'term_faction'),
-      StaticSpan(start: 1649, end: 1653, termId: 'term_race'),
-      StaticSpan(start: 1654, end: 1659, termId: 'term_class'),
-      StaticSpan(start: 1696, end: 1701, termId: 'term_class'),
-      StaticSpan(start: 1703, end: 1707, termId: 'term_race'),
-      StaticSpan(start: 1710, end: 1717, termId: 'term_faction'),
-      StaticSpan(start: 1801, end: 1808, termId: 'term_steed'),
-      StaticSpan(start: 1811, end: 1819, termId: 'term_hireling'),
-      StaticSpan(start: 1838, end: 1844, termId: 'term_steed'),
-      StaticSpan(start: 1863, end: 1870, termId: 'term_item'),
-      StaticSpan(start: 1893, end: 1907, termId: 'term_big_item'),
-      StaticSpan(start: 1921, end: 1927, termId: 'term_runaway'),
-      StaticSpan(start: 1928, end: 1935, termId: 'term_steed'),
-      StaticSpan(start: 1979, end: 1986, termId: 'term_steed'),
-      StaticSpan(start: 2053, end: 2059, termId: 'term_steed'),
-      StaticSpan(start: 2073, end: 2080, termId: 'term_hireling'),
-      StaticSpan(start: 2104, end: 2110, termId: 'term_item'),
-      StaticSpan(start: 2169, end: 2172, termId: 'term_combat'),
-      StaticSpan(start: 2210, end: 2219, termId: 'term_power'),
-      StaticSpan(start: 2322, end: 2329, termId: 'term_level'),
-      StaticSpan(start: 2404, end: 2411, termId: 'term_level'),
-      StaticSpan(start: 2485, end: 2492, termId: 'term_level'),
-      StaticSpan(start: 2513, end: 2520, termId: 'term_monster'),
-      StaticSpan(start: 2533, end: 2540, termId: 'term_level'),
-      StaticSpan(start: 2717, end: 2726, termId: 'term_treasure'),
-      StaticSpan(start: 2854, end: 2863, termId: 'term_treasure'),
-      StaticSpan(start: 3001, end: 3005, termId: 'term_race'),
-      StaticSpan(start: 3010, end: 3015, termId: 'term_class'),
-      StaticSpan(start: 3021, end: 3030, termId: 'term_treasure'),
-      StaticSpan(start: 3135, end: 3144, termId: 'term_treasure'),
-      StaticSpan(start: 3198, end: 3201, termId: 'term_combat'),
-      StaticSpan(start: 3235, end: 3238, termId: 'term_combat'),
-      StaticSpan(start: 3249, end: 3258, termId: 'term_treasure'),
-      StaticSpan(start: 3298, end: 3307, termId: 'term_charity'),
-      StaticSpan(start: 3349, end: 3355, termId: 'term_level'),
-      StaticSpan(start: 3385, end: 3388, termId: 'term_combat'),
-      StaticSpan(start: 3430, end: 3436, termId: 'term_level'),
-      StaticSpan(start: 3489, end: 3496, termId: 'term_level'),
-      StaticSpan(start: 3522, end: 3530, termId: 'term_monster'),
-      StaticSpan(start: 3653, end: 3657, termId: 'term_race'),
-      StaticSpan(start: 3659, end: 3664, termId: 'term_class'),
-      StaticSpan(start: 3666, end: 3672, termId: 'term_accent'),
-      StaticSpan(start: 3786, end: 3791, termId: 'term_mojo'),
-      StaticSpan(start: 3803, end: 3810, termId: 'term_faction'),
-      StaticSpan(start: 3955, end: 3963, termId: 'term_monster'),
-      StaticSpan(start: 3985, end: 3992, termId: 'term_monster'),
-      StaticSpan(start: 4041, end: 4049, termId: 'term_treasure'),
-      StaticSpan(start: 4092, end: 4100, termId: 'term_monster'),
-      StaticSpan(start: 4291, end: 4303, termId: 'term_bad_stuff'),
-      StaticSpan(start: 4424, end: 4430, termId: 'term_level'),
-      StaticSpan(start: 4433, end: 4440, termId: 'term_monster'),
-      StaticSpan(start: 4493, end: 4500, termId: 'term_level'),
-    ],
     "Даже В БОЮ ты можешь менять надетые шмотки или обмениваться шмотками с другим игроком.": [
       StaticSpan(start: 7, end: 10, termId: 'term_combat'),
       StaticSpan(start: 36, end: 42, termId: 'term_item'),
@@ -558,13 +487,6 @@ abstract final class StaticGlossarySpans {
     ],
     "Двуручные шмотки занимают у тебя всего 1 руку.": [
       StaticSpan(start: 10, end: 16, termId: 'term_item'),
-    ],
-    "Действует на ЛЮБОГО монстра, которого ты добавил в бой (не только поднятого способностью, PDF стр. 14).": [
-      StaticSpan(start: 20, end: 27, termId: 'term_monster'),
-      StaticSpan(start: 51, end: 54, termId: 'term_combat'),
-    ],
-    "Действует только при использовании способностей Класса (PDF стр. 7).": [
-      StaticSpan(start: 48, end: 54, termId: 'term_class'),
     ],
     "До броска на смывку сбрасывай карты за +1 к смывке за каждую.": [
       StaticSpan(start: 13, end: 19, termId: 'term_runaway'),
@@ -655,13 +577,17 @@ abstract final class StaticGlossarySpans {
     "Если у игрока нет карты расы, он считается человеком. В обычных правилах человек не имеет расовых бонусов.": [
       StaticSpan(start: 24, end: 28, termId: 'term_race'),
     ],
+    "Если убит любой монстр, которого ты добавил в бой, забери его себе на руку после боя.": [
+      StaticSpan(start: 16, end: 22, termId: 'term_monster'),
+      StaticSpan(start: 46, end: 49, termId: 'term_combat'),
+      StaticSpan(start: 81, end: 84, termId: 'term_combat'),
+    ],
     "За один ход ты можешь продать две шмотки по двойной цене, ЛИБО одну шмотку по тройной цене!": [
       StaticSpan(start: 34, end: 40, termId: 'term_item'),
       StaticSpan(start: 68, end: 74, termId: 'term_item'),
     ],
-    "Защищает шмотки «только для Бандитов» и игнорирует ограничения «не для Бандитов» (не все штрафы монстров, PDF стр. 13).": [
-      StaticSpan(start: 9, end: 15, termId: 'term_item'),
-      StaticSpan(start: 96, end: 104, termId: 'term_monster'),
+    "Игнорируешь ограничения моджо и сил, кроме «не для лоскутных зомби».": [
+      StaticSpan(start: 24, end: 29, termId: 'term_mojo'),
     ],
     "Играется в любой момент, даже в чужой ход. Даёт бонус +1. К нему можно прикрепить одну шмотку (вне боя) — ты получаешь её бонус, даже если обычно не мог бы её использовать. В бою можно сбросить Наёмника для автоматической смывки от любого монстра.": [
       StaticSpan(start: 87, end: 93, termId: 'term_item'),
@@ -699,12 +625,17 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 193, end: 199, termId: 'term_item'),
       StaticSpan(start: 204, end: 210, termId: 'term_level'),
     ],
+    "Каждый надетый Броник, Головняк и Обувка, а также каждая шмотка только для Скакунов на твоём Скакуне, дают дополнительно +2.": [
+      StaticSpan(start: 57, end: 63, termId: 'term_item'),
+      StaticSpan(start: 75, end: 83, termId: 'term_steed'),
+      StaticSpan(start: 93, end: 100, termId: 'term_steed'),
+    ],
     "Каждый твой Корабль дает +3 боевой силы (вместо +1), а каждый усилитель корабля — дополнительно +1.": [
       StaticSpan(start: 12, end: 19, termId: 'term_ship'),
       StaticSpan(start: 28, end: 39, termId: 'term_combat_strength'),
       StaticSpan(start: 72, end: 79, termId: 'term_ship'),
     ],
-    "Как играть с колодой Печатей (Манчкин Апокалипсис):\n\n1. Подготовка на старте: Карты Печатей тасуются в отдельную стопку и кладутся рубашкой вверх. В начале игры НИ ОДНА печать НЕ открыта!\n\n2. Открытие печатей: Печати срываются только по указанию карт Дверей (например, карта «Срыв печати»), карт Катастроф или Непотребств монстров.\n\n3. Эффект открытой печати: При срыве печати верхняя карта колоды кладется лицом вверх поверх предыдущей. Её мгновенный эффект (например, потеря уровней или сброс карт) срабатывает НЕМЕДЛЕННО. Её постоянное правило действует на ВСЕХ игроков, пока печать открыта.\n\n4. Закрытие печатей: Карты, предписывающие закрыть печать, отправляют верхнюю активную печать в сброс печатей. В игре снова начинает действовать предыдущая открытая печать (если была).\n\n5. КОНЕЦ СВЕТА (Седьмая печать): В момент, когда в игре открывается 7-я активная печать (или колода печатей полностью иссякла), мир гибнет, и игра НЕМЕДЛЕННО завершается! Побеждает не тот, у кого 10-й уровень, а манчкин с НАИВЫСШЕЙ суммарной боевой силой (Уровень + постоянные боевые бонусы надетых шмоток). При равенстве побеждает игрок с более высоким уровнем.": [
+    "Как играть с колодой Печатей (Манчкин Апокалипсис):\n\n1. Подготовка на старте: Карты Печатей тасуются в отдельную стопку и кладутся рубашкой вверх. В начале игры НИ ОДНА печать НЕ открыта!\n\n2. Открытие печатей: Печати срываются только по указанию карт Дверей (например, карта «Срыв печати»), карт Катастроф или Непотребств монстров.\n\n3. Эффект открытой печати: При срыве печати верхняя карта колоды кладется лицом вверх поверх предыдущей. Её мгновенный эффект (например, потеря уровней или сброс карт) срабатывает НЕМЕДЛЕННО. Её постоянное правило действует на ВСЕХ игроков, пока печать открыта.\n\n4. Закрытие печатей: Карты, предписывающие закрыть печать, отправляют верхнюю активную печать в сброс печатей. В игре снова начинает действовать предыдущая открытая печать (если была).\n\n5. КОНЕЦ СВЕТА (Седьмая печать): В момент, когда в игре открывается 7-я активная печать (или колода печатей полностью иссякла), мир гибнет, и игра НЕМЕДЛЕННО завершается! Побеждает манчкин с НАИВЫСШЕЙ суммой бонусов НАДЕТЫХ ШМОТОК (Уровень и неэкипированные шмотки НЕ считаются; Уровень служит лишь тайбрейком; эффект самой 7-й печати игнорируется).": [
       StaticSpan(start: 21, end: 28, termId: 'term_seal'),
       StaticSpan(start: 84, end: 91, termId: 'term_seal'),
       StaticSpan(start: 169, end: 175, termId: 'term_seal'),
@@ -726,11 +657,11 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 806, end: 812, termId: 'term_seal'),
       StaticSpan(start: 863, end: 869, termId: 'term_seal'),
       StaticSpan(start: 882, end: 889, termId: 'term_seal'),
-      StaticSpan(start: 983, end: 990, termId: 'term_level'),
-      StaticSpan(start: 1014, end: 1036, termId: 'term_combat_strength'),
-      StaticSpan(start: 1038, end: 1045, termId: 'term_level'),
-      StaticSpan(start: 1081, end: 1087, termId: 'term_item'),
-      StaticSpan(start: 1136, end: 1143, termId: 'term_level'),
+      StaticSpan(start: 1006, end: 1012, termId: 'term_item'),
+      StaticSpan(start: 1014, end: 1021, termId: 'term_level'),
+      StaticSpan(start: 1040, end: 1046, termId: 'term_item'),
+      StaticSpan(start: 1061, end: 1068, termId: 'term_level'),
+      StaticSpan(start: 1110, end: 1116, termId: 'term_seal'),
     ],
     "Как играть с колодой Подземелий (Манчкин 6 / 6.5, Ктулху 4, Зомби 3):\n\n1. Подготовка на старте: Карты Подземелий двойного формата замешиваются в ОТДЕЛЬНУЮ стопку. Порталы — в колоду Дверей.\n2. Старт: перед первым ходом откройте верхнее Подземелье лицом вверх — его свойства действуют на всех.\n3. Портал в открытую: разыгрывается немедленно, затем тянется замена Двери в открытую.\n4. Портал с руки: только в свой ход вне боя, максимум 1 за ход; замена Двери всегда берётся в закрытую.\n5. Несколько залов: все открытые Подземелья действуют одновременно.\n6. «Найти выход» (без Портала): в любой момент своего хода сбрось 4 карты с руки, открой новое Подземелье и затем по желанию сбрось старое.": [
       StaticSpan(start: 21, end: 31, termId: 'term_dungeon'),
@@ -744,18 +675,18 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 574, end: 581, termId: 'term_portal'),
       StaticSpan(start: 647, end: 657, termId: 'term_dungeon'),
     ],
-    "Как комфортно играть при объединении нескольких дополнений:\n\n1. Формирование колод: все Двери замешиваются вместе, все Сокровища — вместе.\n2. Мульти-характеристики: Класс, Раса, Фракция, Моджо, Стиль, Подготовка и Силы совместимы друг с другом.\n3. Правило быстрой игры (Fast Play): фаза 0 «Подслушивать у двери» (1 Дверь в закрытую) → «Вышибить дверь» (1 Дверь в открытую) → «Чистить нычки» (если не было боя — 1 Сокровище в закрытую).\n4. Орды (однотипные монстры): члены одной Орды (Андеды, Гоблины, Акулы и др.) подкидываются в бой без «Бродячей твари».": [
+    "Как комфортно играть при объединении нескольких дополнений:\n\n1. Формирование колод: все Двери замешиваются вместе, все Сокровища — вместе.\n2. Мульти-характеристики: Класс, Раса, Фракция, Моджо, Стиль, Подготовка, Лояльность, Армия, Акцент и Силы совместимы друг с другом.\n3. Правило быстрой игры (Fast Play, для 1e): фаза 0 «Подслушивать у двери» (1 Дверь в закрытую) → «Вышибить дверь» (1 Дверь в открытую) → «Чистить нычки» (если не было боя — 1 Сокровище в закрытую). В 2.0 эта механика уже встроена в базовые 4 фазы (+100 GP).\n4. Орды (однотипные монстры): члены одной Орды (Андеды, Гоблины, Акулы и др.) подкидываются в бой без «Бродячей твари».": [
       StaticSpan(start: 119, end: 128, termId: 'term_treasure'),
       StaticSpan(start: 165, end: 170, termId: 'term_class'),
       StaticSpan(start: 172, end: 176, termId: 'term_race'),
       StaticSpan(start: 178, end: 185, termId: 'term_faction'),
       StaticSpan(start: 187, end: 192, termId: 'term_mojo'),
       StaticSpan(start: 194, end: 199, termId: 'term_style'),
-      StaticSpan(start: 201, end: 218, termId: 'term_power'),
-      StaticSpan(start: 405, end: 408, termId: 'term_combat'),
-      StaticSpan(start: 413, end: 422, termId: 'term_treasure'),
-      StaticSpan(start: 456, end: 463, termId: 'term_monster'),
-      StaticSpan(start: 530, end: 533, termId: 'term_combat'),
+      StaticSpan(start: 232, end: 238, termId: 'term_accent'),
+      StaticSpan(start: 440, end: 443, termId: 'term_combat'),
+      StaticSpan(start: 448, end: 457, termId: 'term_treasure'),
+      StaticSpan(start: 551, end: 558, termId: 'term_monster'),
+      StaticSpan(start: 625, end: 628, termId: 'term_combat'),
     ],
     "Как только открыта 7-я активная Печать, наступает Конец света и игра немедленно заканчивается. Побеждает манчкин с НАИВЫСШЕЙ суммой бонусов НАДЕТЫХ ШМОТОК! Уровень и неэкипированные шмотки НЕ считаются (Уровень служит лишь тайбрейком; эффект самой 7-й печати игнорируется).": [
       StaticSpan(start: 32, end: 38, termId: 'term_seal'),
@@ -794,10 +725,19 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 30, end: 37, termId: 'term_steed'),
       StaticSpan(start: 91, end: 98, termId: 'term_steed'),
     ],
+    "Когда другой игрок теряет, сбрасывает или продаёт шмотку, можешь забрать её себе, сбросив 3 карты. Если за одну карту спорят два эпических технаря — они бросают кубик, и побеждает больший результат.": [
+      StaticSpan(start: 50, end: 56, termId: 'term_item'),
+    ],
     "Когда играешь карту «Получи уровень», можешь забрать этот уровень у игрока с более высоким уровнем.": [
       StaticSpan(start: 28, end: 35, termId: 'term_level'),
       StaticSpan(start: 58, end: 65, termId: 'term_level'),
       StaticSpan(start: 91, end: 98, termId: 'term_level'),
+    ],
+    "Когда на тебя действует Проклятие, сбрось монстра с руки, чтобы отменить его, ИЛИ сбрось монстра и другую карту с руки, чтобы забрать Проклятие себе в руку.": [
+      StaticSpan(start: 24, end: 33, termId: 'term_curse'),
+      StaticSpan(start: 42, end: 49, termId: 'term_monster'),
+      StaticSpan(start: 89, end: 96, termId: 'term_monster'),
+      StaticSpan(start: 134, end: 143, termId: 'term_curse'),
     ],
     "Когда на тебя действует открытое или сыгранное Проклятие, сбрось карту с руки и попытайся смыться от него броском 5 или 6. При неудаче можно сбрасывать следующие карты и повторять попытку.": [
       StaticSpan(start: 47, end: 56, termId: 'term_curse'),
@@ -832,6 +772,9 @@ abstract final class StaticGlossarySpans {
     "Когда ты встречаешь монстра, имя которого начинается с той же буквы, что и текущий день недели, ты подвергаешься штрафу −6.": [
       StaticSpan(start: 20, end: 27, termId: 'term_monster'),
     ],
+    "Когда ты используешь любую способность Класса, можешь брать верхнюю карту из соответствующего сброса вместо колоды.": [
+      StaticSpan(start: 39, end: 45, termId: 'term_class'),
+    ],
     "Когда ты побеждаешь в бою В СВОЙ ХОД, возьми на 1 Сокровище больше положенного, посмотри все полученные Сокровища и немедленно сбрось одно по выбору.": [
       StaticSpan(start: 22, end: 25, termId: 'term_combat'),
       StaticSpan(start: 50, end: 59, termId: 'term_treasure'),
@@ -849,6 +792,9 @@ abstract final class StaticGlossarySpans {
     "Когда ты помогаешь другому игроку в бою, ты получаешь +2 к боевой силе.": [
       StaticSpan(start: 36, end: 39, termId: 'term_combat'),
       StaticSpan(start: 59, end: 70, termId: 'term_combat_strength'),
+    ],
+    "Когда фамильяр защищает тебя от Проклятия, ты не кладёшь его под низ колоды, а забираешь себе на руку.": [
+      StaticSpan(start: 32, end: 41, termId: 'term_curse'),
     ],
     "Колоды Дверей и Сокровищ тщательно перемешиваются и кладутся на стол рубашкой вверх. Каждый игрок берет по 4 карты из колоды Дверей и 4 карты из колоды Сокровищ в закрытую. Игроки могут сразу выложить перед собой любые карты Рас, Классов и Шмоток, которые они могут законно нести. Первым ходит владелец игры или тот, кто выше всех выбросил на кубике.": [
       StaticSpan(start: 16, end: 24, termId: 'term_treasure'),
@@ -900,7 +846,10 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 30, end: 37, termId: 'term_ship'),
       StaticSpan(start: 45, end: 51, termId: 'term_level'),
     ],
-    "Наёмник (в разных изданиях: Соратник, Миньон, Приспешник, Союзник) — карта спутника. Обычный наёмник позволяет нести и использовать 1 дополнительную шмотку любого типа (даже если у тебя кончились слоты рук или больших шмоток). В бою ты можешь сбросить наёмника, чтобы гарантированно автоматически смыться от всех монстров без броска кубика!": [
+    "Можешь использовать «Рогаткер», даже если сам участвуешь в бою (бонус +5).": [
+      StaticSpan(start: 59, end: 62, termId: 'term_combat'),
+    ],
+    "Наёмник (в разных изданиях: Соратник, Миньон, Приспешник, Союзник) — карта спутника. Обычный наёмник позволяет нести и использовать 1 дополнительную шмотку любого типа (даже если у тебя кончились слоты рук или больших шмоток). В бою ты можешь сбросить наёмника, чтобы гарантированно автоматически смыться без броска кубика: в 1e — от всех монстров, в 2.0 — даёт +1 и автосмывку от любого одного монстра.": [
       StaticSpan(start: 0, end: 7, termId: 'term_hireling'),
       StaticSpan(start: 28, end: 36, termId: 'term_hireling'),
       StaticSpan(start: 38, end: 44, termId: 'term_hireling'),
@@ -912,15 +861,18 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 229, end: 232, termId: 'term_combat'),
       StaticSpan(start: 252, end: 260, termId: 'term_hireling'),
       StaticSpan(start: 297, end: 304, termId: 'term_runaway'),
-      StaticSpan(start: 313, end: 321, termId: 'term_monster'),
+      StaticSpan(start: 339, end: 347, termId: 'term_monster'),
+      StaticSpan(start: 395, end: 402, termId: 'term_monster'),
     ],
-    "Наёмники (Hirelings) подробно регламентированы: игрок может иметь 1 наёмника, который несет дополнительную шмотку и жертвует собой для автоматической смывки манчкина. В эпической игре скакуны и наёмники получают дополнительные свойства.": [
+    "Наёмники (Hirelings) подробно регламентированы: игрок может иметь 1 наёмника, который несёт дополнительную шмотку и жертвует собой ради автоматической смывки (в 1e — от всех монстров, в 2.0 — даёт +1 и автосмывку от любого одного монстра). В эпической игре скакуны и наёмники получают дополнительные свойства.": [
       StaticSpan(start: 0, end: 8, termId: 'term_hireling'),
       StaticSpan(start: 68, end: 76, termId: 'term_hireling'),
       StaticSpan(start: 107, end: 113, termId: 'term_item'),
-      StaticSpan(start: 150, end: 156, termId: 'term_runaway'),
-      StaticSpan(start: 184, end: 191, termId: 'term_steed'),
-      StaticSpan(start: 194, end: 202, termId: 'term_hireling'),
+      StaticSpan(start: 151, end: 157, termId: 'term_runaway'),
+      StaticSpan(start: 174, end: 182, termId: 'term_monster'),
+      StaticSpan(start: 230, end: 237, termId: 'term_monster'),
+      StaticSpan(start: 257, end: 264, termId: 'term_steed'),
+      StaticSpan(start: 267, end: 275, termId: 'term_hireling'),
     ],
     "Нельзя стать культистом от проклятий.": [
       StaticSpan(start: 27, end: 36, termId: 'term_curse'),
@@ -933,6 +885,13 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 0, end: 12, termId: 'term_bad_stuff'),
       StaticSpan(start: 33, end: 39, termId: 'term_level'),
       StaticSpan(start: 66, end: 73, termId: 'term_level'),
+    ],
+    "Никакие карты или способности не могут заставить тебя помогать в бою против воли. Лишние карты с руки в конце хода можно сбрасывать, а не отдавать другим.": [
+      StaticSpan(start: 65, end: 68, termId: 'term_combat'),
+    ],
+    "Ничто не может заставить сбросить класс Бандит или шмотки «только для Бандитов» против воли; игнорируешь ограничения «не для Бандитов».": [
+      StaticSpan(start: 34, end: 39, termId: 'term_class'),
+      StaticSpan(start: 51, end: 57, termId: 'term_item'),
     ],
     "Новая обязательная стартовая фаза. Активный игрок берёт из банка 100 GP и тянет 1 карту в закрытую из любой колоды на выбор (Двери или Сокровища). Если это Шмотка или карта «играется в любой момент», её можно сыграть сразу.": [
       StaticSpan(start: 135, end: 144, termId: 'term_treasure'),
@@ -959,6 +918,15 @@ abstract final class StaticGlossarySpans {
     "Один раз в свой ход, вне боя: сбрось карту с руки и укради случайную карту прямо из руки другого игрока. Бросок кубика не нужен!": [
       StaticSpan(start: 25, end: 28, termId: 'term_combat'),
     ],
+    "Один раз в свой ход, если провалил смывку от монстра, чьё Непотребство не содержит Смерть, можешь принять Непотребство и сразу подраться с ним снова (после остальных смывок; сыгранные карты кроме монстра сбрасываются). Можно применить к нескольким монстрам сразу.": [
+      StaticSpan(start: 35, end: 41, termId: 'term_runaway'),
+      StaticSpan(start: 45, end: 52, termId: 'term_monster'),
+      StaticSpan(start: 58, end: 70, termId: 'term_bad_stuff'),
+      StaticSpan(start: 106, end: 118, termId: 'term_bad_stuff'),
+      StaticSpan(start: 166, end: 172, termId: 'term_runaway'),
+      StaticSpan(start: 196, end: 203, termId: 'term_monster'),
+      StaticSpan(start: 248, end: 256, termId: 'term_monster'),
+    ],
     "Один раз за бой ты можешь сбросить 3 любые карты с руки или из игры, чтобы взять верхнего монстра из сброса Дверей и ввести его в текущий бой как Нежить.": [
       StaticSpan(start: 12, end: 15, termId: 'term_combat'),
       StaticSpan(start: 90, end: 97, termId: 'term_monster'),
@@ -983,41 +951,46 @@ abstract final class StaticGlossarySpans {
     "Один раз каждый свой ход ты можешь продать 1 шмотку по удвоенной цене (остальные продаются по обычной цене).": [
       StaticSpan(start: 45, end: 51, termId: 'term_item'),
     ],
+    "Один усилитель монстра (или два с суммой +10) можно сыграть на тебя как постоянный бонус до смерти. Вместо потери уровня от ловушки или непотребства можно сбросить усилитель.": [
+      StaticSpan(start: 15, end: 22, termId: 'term_monster'),
+      StaticSpan(start: 114, end: 120, termId: 'term_level'),
+      StaticSpan(start: 136, end: 148, termId: 'term_bad_stuff'),
+    ],
     "Отдельной карты «Человек» в Манчкин 2.0 нет: если перед тобой нет карты расы, ты Человек. Человек не имеет особых способностей.": [
       StaticSpan(start: 72, end: 76, termId: 'term_race'),
-    ],
-    "Относится только к шмоткам, доступным только Скакунам (PDF стр. 13).": [
-      StaticSpan(start: 19, end: 26, termId: 'term_item'),
-      StaticSpan(start: 45, end: 53, termId: 'term_steed'),
     ],
     "Официально закреплён таймер споров: после победы над монстром нужно выждать около 2,6 секунды, давая соперникам шанс вмешаться. После этого победа окончательна, и награды получены.": [
       StaticSpan(start: 53, end: 61, termId: 'term_monster'),
     ],
-    "Официальные правила использования старых карт (1e и дополнений) вместе с правилами Манчкин 2.0:\n\n• РОЛИ (Roles): К Ролям относятся и подчиняются правилам Ролей — Раса, Класс, Акцент (Munchkin Booty), Лояльность (Munchkin Impossible), Подготовка (в июльском PDF Upgrade Guide указано Munchkin Fu; в оригинальных изданиях — Munchkin Impossible), Армия (Munchkin Warhammer 40,000), Моджо (Munchkin Zombies) и Фракция (Munchkin Pathfinder).\n\n• ОРДЫ (Hordes): К Ордам относятся — Андеды/Нежить (Undead), Дракон (Dragon), Пришельцы (Alien), Роботы (Robot), Санта (Santa), Акулы (Shark), Хаос (Warhammer 40,000), Гоблины (Pathfinder) и Рой (Starfinder). Любой член Орды может присоединиться к бою с другим членом той же Орды.\n\n• МОНЕТЫ ДЛЯ СТАРЫХ МОНСТРОВ (Coins): Монстры 1-й редакции не содержат монет. При игре по правилам 2.0 за убийство старого монстра ты получаешь количество монет (по 100 GP), равное числу Сокровищ на его карте. Бонусных монет за Усилители монстров и т.п. НЕ даётся.\n\n• ПОЛ (Gender): Пол больше не является характеристикой.\n  1) Уберите из колоды карты, единственный эффект которых — смена пола (Проклятие! Смена пола! / Trap! Chromosome Switch!).\n  2) Если пол ограничивал использование карты — теперь ею может пользоваться любой игрок (Gentleman's Club, Broad Sword, Bond by Talking About Sports).\n  3) Если указан бонус для одного пола — его получает каждый игрок. Если указан штраф (Yuki-Onna, Eyelash Bat) — его получает каждый игрок!\n  4) При двух вариантах Непотребства (для каждого пола) жертва сама выбирает, какой понести. Любое Непотребство про смену пола игнорируется.\n  5) Упоминание пола других игроков или персонажей (Gram Smoker, Bond by Talking About Sports) теперь относится ко всем игрокам/персонажам.\n\n• КОНКРЕТНЫЕ СТАРЫЕ КАРТЫ:\n  — The Amazon (Амазонка): сражается со всеми нормально. Особое свойство: «+3 против любого без Роли». Непотребство: «Потеряй Роль; если Роли нет — потеряй 2 уровня».\n  — Monster the GM Made Up Himself: игнорируйте ссылки на пол.\n  — Stick Figure: Непотребство — «Потеряй уровень».\n  — Sidekick: Beautiful Assistant: печатное свойство больше не действует, но она всё ещё даёт бонус +2.\n  — The Thing Man Was Not Meant to Know: «+5 против всех в Обувке»; Непотребство можно закрыть потерей любой Роли.\n  — Miss Ile и B-Movie Girls: теперь получают +1 за каждую карту у тебя на руке.\n\n• ЗАКЛАДКИ, ФУТБОЛКИ И ПРОМО: Все промо-материалы с правилами остаются действительными (если не запрещены для конкретного турнира/стола). При конфликте правил следуйте этому руководству.\n\n• СЕРЕБРЯНЫЕ МОНЕТЫ И ОНЛАЙН-ПРАВИЛА: Новые онлайн-правила будут адаптироваться под 2.0; для старых правил используйте эти указания.": [
+    "Официальные правила использования старых карт (1e и дополнений) вместе с правилами Манчкин 2.0:\n\n• РОЛИ (Roles): К Ролям относятся и подчиняются правилам Ролей — Раса, Класс, Акцент (Munchkin Booty), Лояльность (Munchkin Impossible), Подготовка (в июльском PDF Upgrade Guide указано Munchkin Fu; в оригинальных изданиях — Munchkin Impossible), Армия (Munchkin Warhammer 40,000), Моджо (Munchkin Zombies) и Фракция (Munchkin Pathfinder); в смешанных играх также Стиль (Munchkin Fu).\n\n• ОРДЫ (Hordes): К Ордам относятся — Андеды/Нежить (Undead), Дракон (Dragon), Пришельцы (Alien), Роботы (Robot), Санта (Santa), Акулы (Shark), Хаос (Warhammer 40,000), Гоблины (Pathfinder) и Рой (Starfinder). Любой член Орды может присоединиться к бою с другим членом той же Орды.\n\n• МОНЕТЫ ДЛЯ СТАРЫХ МОНСТРОВ (Coins): Монстры 1-й редакции не содержат монет. При игре по правилам 2.0 за убийство старого монстра ты получаешь количество монет (по 100 GP), равное числу Сокровищ на его карте. Бонусных монет за Усилители монстров и т.п. НЕ даётся.\n\n• ПОЛ (Gender): Пол больше не является характеристикой.\n  1) Уберите из колоды карты, единственный эффект которых — смена пола (Проклятие! Смена пола! / Trap! Chromosome Switch!).\n  2) Если пол ограничивал использование карты — теперь ею может пользоваться любой игрок (Gentleman's Club, Broad Sword, Bond by Talking About Sports).\n  3) Если указан бонус для одного пола — его получает каждый игрок. Если указан штраф (Yuki-Onna, Eyelash Bat) — его получает каждый игрок!\n  4) При двух вариантах Непотребства (для каждого пола) жертва сама выбирает, какой понести. Любое Непотребство про смену пола игнорируется.\n  5) Упоминание пола других игроков или персонажей (Gram Smoker, Bond by Talking About Sports) теперь относится ко всем игрокам/персонажам.\n\n• КОНКРЕТНЫЕ СТАРЫЕ КАРТЫ:\n  — The Amazon (Амазонка): сражается со всеми нормально. Особое свойство: «+3 против любого без Роли». Непотребство: «Потеряй Роль; если Роли нет — потеряй 2 уровня».\n  — Monster the GM Made Up Himself: игнорируйте ссылки на пол.\n  — Stick Figure: Непотребство — «Потеряй уровень».\n  — Sidekick: Beautiful Assistant: печатное свойство больше не действует, но она всё ещё даёт бонус +2.\n  — The Thing Man Was Not Meant to Know: «+5 против всех в Обувке»; Непотребство можно закрыть потерей любой Роли.\n  — Miss Ile и B-Movie Girls: теперь получают +1 за каждую карту у тебя на руке.\n\n• ЗАКЛАДКИ, ФУТБОЛКИ И ПРОМО: Все промо-материалы с правилами остаются действительными (если не запрещены для конкретного турнира/стола). При конфликте правил следуйте этому руководству.\n\n• СЕРЕБРЯНЫЕ МОНЕТЫ И ОНЛАЙН-ПРАВИЛА: Новые онлайн-правила будут адаптироваться под 2.0; для старых правил используйте эти указания.": [
       StaticSpan(start: 162, end: 166, termId: 'term_race'),
       StaticSpan(start: 168, end: 173, termId: 'term_class'),
       StaticSpan(start: 175, end: 181, termId: 'term_accent'),
       StaticSpan(start: 379, end: 384, termId: 'term_mojo'),
       StaticSpan(start: 406, end: 413, termId: 'term_faction'),
-      StaticSpan(start: 686, end: 689, termId: 'term_combat'),
-      StaticSpan(start: 740, end: 748, termId: 'term_monster'),
-      StaticSpan(start: 758, end: 765, termId: 'term_monster'),
-      StaticSpan(start: 843, end: 850, termId: 'term_monster'),
-      StaticSpan(start: 907, end: 915, termId: 'term_treasure'),
-      StaticSpan(start: 958, end: 966, termId: 'term_monster'),
-      StaticSpan(start: 1114, end: 1123, termId: 'term_curse'),
-      StaticSpan(start: 1482, end: 1494, termId: 'term_bad_stuff'),
-      StaticSpan(start: 1557, end: 1569, termId: 'term_bad_stuff'),
-      StaticSpan(start: 1870, end: 1882, termId: 'term_bad_stuff'),
-      StaticSpan(start: 1925, end: 1931, termId: 'term_level'),
-      StaticSpan(start: 1938, end: 1945, termId: 'term_monster'),
-      StaticSpan(start: 2015, end: 2027, termId: 'term_bad_stuff'),
-      StaticSpan(start: 2039, end: 2046, termId: 'term_level'),
-      StaticSpan(start: 2221, end: 2233, termId: 'term_bad_stuff'),
+      StaticSpan(start: 461, end: 466, termId: 'term_style'),
+      StaticSpan(start: 731, end: 734, termId: 'term_combat'),
+      StaticSpan(start: 785, end: 793, termId: 'term_monster'),
+      StaticSpan(start: 803, end: 810, termId: 'term_monster'),
+      StaticSpan(start: 888, end: 895, termId: 'term_monster'),
+      StaticSpan(start: 952, end: 960, termId: 'term_treasure'),
+      StaticSpan(start: 1003, end: 1011, termId: 'term_monster'),
+      StaticSpan(start: 1159, end: 1168, termId: 'term_curse'),
+      StaticSpan(start: 1527, end: 1539, termId: 'term_bad_stuff'),
+      StaticSpan(start: 1602, end: 1614, termId: 'term_bad_stuff'),
+      StaticSpan(start: 1915, end: 1927, termId: 'term_bad_stuff'),
+      StaticSpan(start: 1970, end: 1976, termId: 'term_level'),
+      StaticSpan(start: 1983, end: 1990, termId: 'term_monster'),
+      StaticSpan(start: 2060, end: 2072, termId: 'term_bad_stuff'),
+      StaticSpan(start: 2084, end: 2091, termId: 'term_level'),
+      StaticSpan(start: 2266, end: 2278, termId: 'term_bad_stuff'),
     ],
     "Перед раздачей излишков можно сыграть или продать карты, чтобы снизить руку до лимита (5 карт; 6 для Дварфа). Лишние карты отдаются игроку с наименьшим уровнем (в 2.0 умершие игроки возвращаются в начале хода следующего игрока и могут получать карты От щедрот). Если несколько соперников делят минимум — раздели карты как можно ровнее (остаток решаешь сам). Если ты сам минимальный (или делишь минимум) — просто сбрось излишки.": [
       StaticSpan(start: 152, end: 159, termId: 'term_level'),
       StaticSpan(start: 250, end: 259, termId: 'term_charity'),
+    ],
+    "Переключаемые вне боя комбинации (3 броника не входят): 3 головняка / 3 обувки / 2 головняка + 2 обувки / 2 доп. руки / 2 головняка + 1 рука / 2 обувки + 1 рука.": [
+      StaticSpan(start: 18, end: 21, termId: 'term_combat'),
     ],
     "Печать (в официальном русском издании Hobby World — «Сивучать» / «Сивучати») — особая квадратная карта из отдельной колоды Печатей (Сивучатей). Печати открываются только по прямому указанию карт дверей или катастроф. Каждая открытая печать дает немедленный глобальный эффект, а многие печати имеют постоянный эффект, действующий на ВСЕХ игроков до тех пор, пока печать открыта.": [
       StaticSpan(start: 0, end: 6, termId: 'term_seal'),
@@ -1091,8 +1064,9 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 62, end: 65, termId: 'term_combat'),
       StaticSpan(start: 84, end: 93, termId: 'term_curse'),
     ],
-    "После боя (не только при победе!) можно забрать усилитель или усилитель усилителя, который сыграл ТЫ, сбросив другую карту с руки (PDF стр. 8).": [
+    "После боя (не только при победе) можно вернуть усилитель монстра или усилитель усилителя, который сыграл ты, сбросив другую карту с руки.": [
       StaticSpan(start: 6, end: 9, termId: 'term_combat'),
+      StaticSpan(start: 57, end: 64, termId: 'term_monster'),
     ],
     "После броска кубика на смывку сбрось до 3 карт; каждая даёт +1 к смывке. [Точный текст карты 2.0 требует сверки — можно отсканировать карту с камеры и обновить для стола.]": [
       StaticSpan(start: 23, end: 29, termId: 'term_runaway'),
@@ -1115,7 +1089,17 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 28, end: 35, termId: 'term_level'),
       StaticSpan(start: 92, end: 98, termId: 'term_item'),
     ],
-    "При непотребстве со смертью ты теряешь все свои шмотки и сбрасываешь всю руку (карты с руки не мародёрятся). Твои шмотки выкладываются на стол (карта «Чит!» не мародёрится вместе со шмоткой), и остальные игроки берут по одной шмотке в порядке убывания уровня; оставшиеся после круга шмотки сбрасываются. Твой текущий Уровень, Проклятия, Раса и Класс сохраняются! В свой следующий ход ты возрождаешься и берёшь по 4 карты Дверей и Сокровищ.": [
+    "При наличии Скакуна после неудачного броска смывки можешь сбросить 1 уровень, чтобы смыться от всех монстров (уже применённое Непотребство не отменяется). Побеждаешь на 19-м уровне со Скакуном.": [
+      StaticSpan(start: 12, end: 19, termId: 'term_steed'),
+      StaticSpan(start: 44, end: 50, termId: 'term_runaway'),
+      StaticSpan(start: 69, end: 76, termId: 'term_level'),
+      StaticSpan(start: 84, end: 91, termId: 'term_runaway'),
+      StaticSpan(start: 100, end: 108, termId: 'term_monster'),
+      StaticSpan(start: 126, end: 138, termId: 'term_bad_stuff'),
+      StaticSpan(start: 174, end: 180, termId: 'term_level'),
+      StaticSpan(start: 184, end: 192, termId: 'term_steed'),
+    ],
+    "При непотребстве со смертью ты теряешь все свои шмотки и сбрасываешь всю руку (карты с руки не мародёрятся). Твои шмотки выкладываются на стол (карта «Чит!» не мародёрится вместе со шмоткой), и остальные игроки берут по одной шмотке в порядке убывания уровня; оставшиеся после круга шмотки сбрасываются. Твой текущий Уровень, Проклятия, Раса, Класс и «Супер Манчкин» сохраняются! В 1e ты возрождаешься в свой следующий ход и берёшь по 4 карты Дверей и Сокровищ (в 2.0 — возвращаешься в начале хода следующего игрока, монеты делятся поровну, а в свой ход берёшь по 2 карты каждой колоды).": [
       StaticSpan(start: 4, end: 16, termId: 'term_bad_stuff'),
       StaticSpan(start: 48, end: 54, termId: 'term_item'),
       StaticSpan(start: 114, end: 120, termId: 'term_item'),
@@ -1126,8 +1110,8 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 317, end: 324, termId: 'term_level'),
       StaticSpan(start: 326, end: 335, termId: 'term_curse'),
       StaticSpan(start: 337, end: 341, termId: 'term_race'),
-      StaticSpan(start: 344, end: 349, termId: 'term_class'),
-      StaticSpan(start: 430, end: 438, termId: 'term_treasure'),
+      StaticSpan(start: 343, end: 348, termId: 'term_class'),
+      StaticSpan(start: 452, end: 460, termId: 'term_treasure'),
     ],
     "При открытии монстра 1-го уровня при вышибании двери или при поиске неприятностей ты можешь немедленно его съесть! Карты вмешательства и усилители монстра отбрасываются. Это считается полноценным убийством монстра с получением уровня (включая победный уровень).": [
       StaticSpan(start: 13, end: 20, termId: 'term_monster'),
@@ -1149,8 +1133,8 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 14, end: 25, termId: 'term_combat_strength'),
       StaticSpan(start: 28, end: 36, termId: 'term_monster'),
     ],
-    "При смерти первым берёшь 1 карту (не 2!) впереди игроков более высокого уровня; Дейви Джонс забирает твой труп, и никто не может забрать с тебя ни одной карты (PDF стр. 10–11).": [
-      StaticSpan(start: 72, end: 78, termId: 'term_level'),
+    "При смерти другого игрока ты первым выбираешь 1 карту из его добра (несколько эпических пиратов — по убыванию уровня). Если умираешь сам, никто не может забрать с тебя ни одной карты.": [
+      StaticSpan(start: 110, end: 116, termId: 'term_level'),
     ],
     "При смывке вместе с помощником получаешь +1 к броску кубика; если твой бросок выше броска помощника, смываешься автоматически.": [
       StaticSpan(start: 4, end: 10, termId: 'term_runaway'),
@@ -1176,19 +1160,13 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 62, end: 69, termId: 'term_level'),
       StaticSpan(start: 136, end: 140, termId: 'term_race'),
     ],
-    "Применяется к любой или обеим открытым Дверям (до 2 дополнительных, если нет монстра, PDF стр. 17).": [
-      StaticSpan(start: 77, end: 84, termId: 'term_monster'),
+    "Применяется к любой или обеим открытым Дверям: если монстра нет, можно вышибить ещё пару дверей (решая о четвёртой после третьей).": [
+      StaticSpan(start: 52, end: 59, termId: 'term_monster'),
     ],
     "Проклятия могут быть вытянуты при вышибании двери (срабатывают мгновенно) либо сыграны любым игроком с руки на любого игрока — включая самого себя — в любой момент игры (даже во время боя!). Карта «Хотельное кольцо» отменяет действие любого проклятия.": [
       StaticSpan(start: 0, end: 9, termId: 'term_curse'),
       StaticSpan(start: 184, end: 187, termId: 'term_combat'),
       StaticSpan(start: 241, end: 250, termId: 'term_curse'),
-    ],
-    "Работает на ЛЮБОГО монстра (без лимита 5-го уровня): без уровня, Сокровищ и бонуса +2; сбрось дрона ради автосмывки или отмены Ловушки (PDF стр. 16).": [
-      StaticSpan(start: 19, end: 26, termId: 'term_monster'),
-      StaticSpan(start: 44, end: 50, termId: 'term_level'),
-      StaticSpan(start: 57, end: 63, termId: 'term_level'),
-      StaticSpan(start: 65, end: 73, termId: 'term_treasure'),
     ],
     "Работает только против монстров с печатным уровнем 11 и выше. [Точный текст уточните сканом карты.]": [
       StaticSpan(start: 23, end: 31, termId: 'term_monster'),
@@ -1236,9 +1214,10 @@ abstract final class StaticGlossarySpans {
     "Сбрось карту Акцента, чтобы получить все его способности до начала своего следующего хода.": [
       StaticSpan(start: 13, end: 20, termId: 'term_accent'),
     ],
-    "Сбрось карту и брось кубик. При 4 и выше ты крадешь мелкую шмотку у любого другого игрока. При 1–3 ты теряешь уровень.": [
+    "Сбрось карту и брось кубик. При 4 и выше ты крадешь мелкую шмотку у любого другого игрока. При 1–3 ты теряешь уровень (в редакции 2.0 — только в свой ход и вне боя).": [
       StaticSpan(start: 59, end: 65, termId: 'term_item'),
       StaticSpan(start: 110, end: 117, termId: 'term_level'),
+      StaticSpan(start: 160, end: 163, termId: 'term_combat'),
     ],
     "Сбрось карту, чтобы заставить игрока заплатить шмотку за помощь.": [
       StaticSpan(start: 47, end: 53, termId: 'term_item'),
@@ -1290,10 +1269,6 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 396, end: 402, termId: 'term_steed'),
       StaticSpan(start: 425, end: 434, termId: 'term_hireling'),
     ],
-    "Срабатывает после проваленного броска смывки; не отменяет уже применённое Непотребство (PDF стр. 13).": [
-      StaticSpan(start: 38, end: 44, termId: 'term_runaway'),
-      StaticSpan(start: 74, end: 86, termId: 'term_bad_stuff'),
-    ],
     "Стили — особая категория боевых искусств из Манчкин Фу (12 базовых стилей). Обычно можно иметь только 1 Стиль (классы Монах и Эпические классы Фу расширяют лимит). Усилители стилей (например, «Пьяное кунг-фу», +1d6) прикрепляются к Стилю и работают в любом бою, а не только против демонов и ниндзя.": [
       StaticSpan(start: 0, end: 5, termId: 'term_style'),
       StaticSpan(start: 67, end: 73, termId: 'term_style'),
@@ -1304,8 +1279,8 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 232, end: 237, termId: 'term_style'),
       StaticSpan(start: 257, end: 260, termId: 'term_combat'),
     ],
-    "Также включает вариант сброса усилителя вместо потери уровня (PDF стр. 9).": [
-      StaticSpan(start: 54, end: 60, termId: 'term_level'),
+    "Также распространяется на твоего помощника или игрока, которому ты помогаешь в бою.": [
+      StaticSpan(start: 79, end: 82, termId: 'term_combat'),
     ],
     "Твой Уровень удваивается в бою в твой собственный ход — независимо от того, сражаешься ты один или с помощником.": [
       StaticSpan(start: 5, end: 12, termId: 'term_level'),
@@ -1332,12 +1307,6 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 160, end: 167, termId: 'term_level'),
       StaticSpan(start: 176, end: 182, termId: 'term_level'),
       StaticSpan(start: 200, end: 207, termId: 'term_level'),
-    ],
-    "Только для Непотребства, которое НЕ содержит Смерть! 1 раз в свой ход, после всех остальных бросков смывки; все сыгранные карты кроме монстров сбрасываются (может применяться к нескольким монстрам, PDF стр. 7).": [
-      StaticSpan(start: 11, end: 23, termId: 'term_bad_stuff'),
-      StaticSpan(start: 100, end: 106, termId: 'term_runaway'),
-      StaticSpan(start: 134, end: 142, termId: 'term_monster'),
-      StaticSpan(start: 188, end: 196, termId: 'term_monster'),
     ],
     "Ты больше не получаешь штрафов к броску на смывку при использовании способности «Стойкость».": [
       StaticSpan(start: 43, end: 49, termId: 'term_runaway'),
@@ -1435,10 +1404,10 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 228, end: 234, termId: 'term_item'),
       StaticSpan(start: 262, end: 274, termId: 'term_bad_stuff'),
     ],
-    "Фамильяр кладёт Проклятие под низ колоды Дверей, если ты не забираешь его в руку эпическим свойством (PDF стр. 14).": [
-      StaticSpan(start: 16, end: 25, termId: 'term_curse'),
+    "Утратив силу из-за ловушки или непотребства, можешь просмотреть сброс и взять первую попавшуюся силу меньшего ранга взамен потерянной.": [
+      StaticSpan(start: 31, end: 43, termId: 'term_bad_stuff'),
     ],
-    "Фракции в «Манчкин Pathfinder» заменяют привычные расы оригинальной игры, однако при смешивании наборов они считаются отдельным типом карт! Манчкин может одновременно иметь Класс, Расу и Фракцию. По умолчанию манчкин начинает без фракции и может иметь не более одной фракции (две при наличии карты «Двойная жизнь» или «Двойная жизнь»). Сбросить фракцию можно добровольно в любой момент своего хода.": [
+    "Фракции в «Манчкин Pathfinder» заменяют привычные расы оригинальной игры, однако при смешивании наборов они считаются отдельным типом карт! Манчкин может одновременно иметь Класс, Расу и Фракцию. По умолчанию манчкин начинает без фракции и может иметь не более одной фракции (две при наличии карты «Двойная жизнь»). Сбросить фракцию можно добровольно в любой момент своего хода.": [
       StaticSpan(start: 0, end: 7, termId: 'term_faction'),
       StaticSpan(start: 50, end: 54, termId: 'term_race'),
       StaticSpan(start: 173, end: 178, termId: 'term_class'),
@@ -1447,8 +1416,7 @@ abstract final class StaticGlossarySpans {
       StaticSpan(start: 230, end: 237, termId: 'term_faction'),
       StaticSpan(start: 267, end: 274, termId: 'term_faction'),
       StaticSpan(start: 299, end: 312, termId: 'term_faction'),
-      StaticSpan(start: 319, end: 332, termId: 'term_faction'),
-      StaticSpan(start: 345, end: 352, termId: 'term_faction'),
+      StaticSpan(start: 325, end: 332, termId: 'term_faction'),
     ],
     "Ход манчкина состоит из строгой последовательности фаз:\n1. Вышибание двери: открой верхнюю карту колоды Дверей в открытую.\n2. Бой (если выпал Монстр) ИЛИ Чистка нычек / Поиск неприятностей (если монстра не было).\n3. От щедрот (Charity): если карт больше лимита руки (обычно 5; 6 для Дварфа), отдай излишки игроку с наименьшим уровнем (и лишь если ты сам минимальный или делишь минимум — сбрось их).": [
       StaticSpan(start: 126, end: 129, termId: 'term_combat'),
