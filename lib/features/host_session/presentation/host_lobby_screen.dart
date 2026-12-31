@@ -12,6 +12,7 @@ import 'package:munchkin_companion/sync/protocol/models.dart';
 
 import '../application/host_session_controller.dart';
 import 'host_game_screen.dart';
+import 'widgets/add_player_dialog.dart';
 
 class HostLobbyScreen extends ConsumerStatefulWidget {
   const HostLobbyScreen({super.key});
@@ -44,36 +45,14 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
   }
 
   void _showAddPlayerDialog() {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Добавить игрока'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Имя игрока',
-            hintText: 'Например: Вася',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Отмена'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              Navigator.of(ctx).pop();
-              ref
-                  .read(hostSessionProvider.notifier)
-                  .addLocalPlayer(name.isEmpty ? 'Игрок' : name);
-            },
-            child: const Text('Добавить'),
-          ),
-        ],
-      ),
+    AddPlayerDialog.show(
+      context,
+      title: 'Добавить игрока',
+      onAdd: (name, isOffline) {
+        ref
+            .read(hostSessionProvider.notifier)
+            .addLocalPlayer(name, isOffline: isOffline);
+      },
     );
   }
 
@@ -364,23 +343,29 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                 const SizedBox(height: 12),
 
                 // Players Header with Add Player button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Игроки за столом (${playerIds.length}):',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Text(
+                        'Игроки за столом (${playerIds.length}):',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.person_add, size: 16),
-                      label: const Text('Добавить игрока'),
-                      onPressed: _showAddPlayerDialog,
-                    ),
-                  ],
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.person_add, size: 16),
+                        label: const Text('Добавить игрока'),
+                        onPressed: _showAddPlayerDialog,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -449,10 +434,14 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                           ],
                         ),
                         subtitle: Text(
-                          isHost ? 'Ведущий стола' : 'В игре',
+                          isHost
+                              ? 'Ведущий стола'
+                              : player.isOffline
+                              ? 'Офлайн'
+                              : 'В игре',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isHost
+                            color: isHost || player.isOffline
                                 ? AppColors.textSecondary
                                 : AppColors.accentGreen,
                           ),
@@ -492,19 +481,21 @@ class _HostLobbyScreenState extends ConsumerState<HostLobbyScreen> {
                                         .kickPlayer(player.id);
                                   }
                                 },
-                                itemBuilder: (ctx) => const [
-                                  AnchoredMenuItem(
-                                    value: 'deputy',
-                                    icon: Icons.star_outline,
-                                    label: 'Назначить заместителем',
-                                  ),
-                                  AnchoredMenuItem(
-                                    value: 'transfer',
-                                    icon: Icons.swap_horiz,
-                                    label: 'Сделать ведущим',
-                                  ),
-                                  AnchoredMenuDivider(),
-                                  AnchoredMenuItem(
+                                itemBuilder: (ctx) => [
+                                  if (!player.isOffline) ...const [
+                                    AnchoredMenuItem(
+                                      value: 'deputy',
+                                      icon: Icons.star_outline,
+                                      label: 'Назначить заместителем',
+                                    ),
+                                    AnchoredMenuItem(
+                                      value: 'transfer',
+                                      icon: Icons.swap_horiz,
+                                      label: 'Сделать ведущим',
+                                    ),
+                                    AnchoredMenuDivider(),
+                                  ],
+                                  const AnchoredMenuItem(
                                     value: 'kick',
                                     icon: Icons.person_remove,
                                     label: 'Исключить',

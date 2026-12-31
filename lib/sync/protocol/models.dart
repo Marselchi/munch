@@ -208,6 +208,7 @@ class Player {
   final List<String> traitIds;
   final List<String> customTraits;
   final String? ownerId;
+  final bool isOffline;
 
   const Player({
     required this.id,
@@ -217,6 +218,7 @@ class Player {
     this.traitIds = const [],
     this.customTraits = const [],
     this.ownerId,
+    this.isOffline = false,
   });
 
   int get totalPower => level + gearPower;
@@ -230,6 +232,7 @@ class Player {
     List<String>? customTraits,
     String? ownerId,
     bool clearOwnerId = false,
+    bool? isOffline,
   }) {
     return Player(
       id: id ?? this.id,
@@ -239,6 +242,7 @@ class Player {
       traitIds: traitIds ?? this.traitIds,
       customTraits: customTraits ?? this.customTraits,
       ownerId: clearOwnerId ? null : (ownerId ?? this.ownerId),
+      isOffline: isOffline ?? this.isOffline,
     );
   }
 
@@ -250,6 +254,7 @@ class Player {
         'traitIds': traitIds,
         'customTraits': customTraits,
         if (ownerId != null) 'ownerId': ownerId,
+        if (isOffline) 'isOffline': isOffline,
       };
 
   factory Player.fromJson(Map<String, dynamic> json) {
@@ -267,6 +272,7 @@ class Player {
               .toList() ??
           const [],
       ownerId: json['ownerId'] as String?,
+      isOffline: json['isOffline'] as bool? ?? false,
     );
   }
 
@@ -279,10 +285,12 @@ class Player {
           name == other.name &&
           level == other.level &&
           gearPower == other.gearPower &&
-          ownerId == other.ownerId;
+          ownerId == other.ownerId &&
+          isOffline == other.isOffline;
 
   @override
-  int get hashCode => Object.hash(id, name, level, gearPower, ownerId);
+  int get hashCode =>
+      Object.hash(id, name, level, gearPower, ownerId, isOffline);
 }
 
 class SessionSettings {

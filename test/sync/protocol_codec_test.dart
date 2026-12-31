@@ -163,5 +163,49 @@ void main() {
       expect(decoded.roster.length, 2);
       expect(decoded.roster[1].rank, 1);
     });
+
+    test('Player isOffline round-trips and defaults to false when omitted', () {
+      const offlinePlayer = Player(
+        id: 'off-1',
+        name: 'Петя',
+        level: 3,
+        gearPower: 4,
+        ownerId: 'host-1',
+        isOffline: true,
+      );
+      final encodedOffline = offlinePlayer.toJson();
+      expect(encodedOffline['isOffline'], isTrue);
+      final decodedOffline = Player.fromJson(encodedOffline);
+      expect(decodedOffline.isOffline, isTrue);
+      expect(decodedOffline, offlinePlayer);
+
+      const onlinePlayer = Player(id: 'on-1', name: 'Алиса');
+      final encodedOnline = onlinePlayer.toJson();
+      expect(encodedOnline.containsKey('isOffline'), isFalse);
+      final decodedOnline = Player.fromJson(encodedOnline);
+      expect(decodedOnline.isOffline, isFalse);
+      expect(decodedOnline == offlinePlayer.copyWith(id: 'on-1', name: 'Алиса', level: 1, gearPower: 0, clearOwnerId: true), isFalse);
+
+      const offlineSeat = ClaimableSeat(
+        playerId: 'off-1',
+        name: 'Петя',
+        level: 3,
+        gearPower: 4,
+        isLocal: true,
+        isOffline: true,
+      );
+      final decodedSeat = ClaimableSeat.fromJson(offlineSeat.toJson());
+      expect(decodedSeat.isLocal, isTrue);
+      expect(decodedSeat.isOffline, isTrue);
+
+      final legacySeat = ClaimableSeat.fromJson(const {
+        'playerId': 'loc-1',
+        'name': 'Боря',
+        'level': 2,
+        'gearPower': 1,
+        'isLocal': true,
+      });
+      expect(legacySeat.isOffline, isFalse);
+    });
   });
 }

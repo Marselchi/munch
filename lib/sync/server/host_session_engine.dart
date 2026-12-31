@@ -189,7 +189,8 @@ class HostSessionEngine {
   set onHostDemoted(void Function(HostChanged event)? callback) =>
       hostRole.onHostDemoted = callback;
 
-  Player addLocalPlayer(String rawName) => hostRole.addLocalPlayer(rawName);
+  Player addLocalPlayer(String rawName, {bool isOffline = false}) =>
+      hostRole.addLocalPlayer(rawName, isOffline: isOffline);
   void removePlayer(String playerId, {String reason = 'removed'}) {
     hostRole.removePlayer(playerId, reason: reason);
   }

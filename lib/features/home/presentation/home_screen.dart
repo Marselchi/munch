@@ -422,7 +422,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                       subtitle: Text(
                         'Ур. ${seat.level} • Сила ${seat.level + seat.gearPower} '
-                        '${seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
+                        '${seat.isOffline ? "(Офлайн)" : seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
                       ),
                       trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                       onTap: () {

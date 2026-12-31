@@ -157,8 +157,6 @@ class _SafeTraitsPickerSheetState extends State<SafeTraitsPickerSheet> {
         return 'Корабли';
       case 'hireling':
         return 'Наёмники';
-      case 'enhancer':
-        return 'Усилители';
       case 'madness':
         return 'Безумие';
       default:
@@ -260,7 +258,7 @@ class _SafeTraitsPickerSheetState extends State<SafeTraitsPickerSheet> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _selected.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (context, idx) {
                     final t = _selected.elementAt(idx);
                     return Chip(
@@ -320,9 +318,9 @@ class _SafeTraitsPickerSheetState extends State<SafeTraitsPickerSheet> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.epicPurple.withOpacity(0.18),
+                                    color: AppColors.epicPurple.withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: AppColors.epicPurple.withOpacity(0.5)),
+                                    border: Border.all(color: AppColors.epicPurple.withValues(alpha: 0.5)),
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,

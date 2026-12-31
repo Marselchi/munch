@@ -369,6 +369,112 @@ void main() {
       client.dispose();
     });
 
+    test('Host adds an offline player and claiming seat turns them online across all nodes', () async {
+      // 1. Connect an observer client so we verify SeatClaimed broadcasts cleanly
+      final observer = ClientSessionEngine(
+        playerName: 'Наблюдатель',
+        hostIps: ['127.0.0.1'],
+        port: serverPort,
+      );
+      final observerConnected = Completer<void>();
+      observer.onStatusChanged = (status) {
+        if (status == SyncConnectionStatus.connected && !observerConnected.isCompleted) {
+          observerConnected.complete();
+        }
+      };
+      await observer.start();
+      await observerConnected.future.timeout(const Duration(seconds: 4));
+
+      // 2. Host creates an offline player and updates their level & gear
+      final offlineOleg = hostEngine.addLocalPlayer('Олег', isOffline: true);
+      expect(offlineOleg.name, 'Олег');
+      expect(offlineOleg.ownerId, hostEngine.hostPlayerId);
+      expect(offlineOleg.isOffline, isTrue);
+
+      hostEngine.applyLevelChange(
+        targetPlayerId: offlineOleg.id,
+        initiator: const HostInitiated(),
+        setValue: 4,
+        reason: const LevelReason.monsterKill(),
+      );
+      hostEngine.updateGearPower(offlineOleg.id, 6);
+
+      // 3. Offline player is listed as claimable via both HostRole and WS seats.list.request
+      final claimable = hostEngine.hostRole.getClaimableSeats();
+      final olegSeat = claimable.firstWhere((s) => s.playerId == offlineOleg.id);
+      expect(olegSeat.isLocal, isTrue);
+      expect(olegSeat.isOffline, isTrue);
+      expect(olegSeat.level, 4);
+      expect(olegSeat.gearPower, 6);
+
+      final wsSeatsCompleter = Completer<List<ClaimableSeat>>();
+      observer.onClaimableSeatsReceived = (seats) {
+        if (!wsSeatsCompleter.isCompleted) wsSeatsCompleter.complete(seats);
+      };
+      observer.fetchClaimableSeats();
+      final wsSeats = await wsSeatsCompleter.future.timeout(const Duration(seconds: 4));
+      final wsOlegSeat = wsSeats.firstWhere((s) => s.playerId == offlineOleg.id);
+      expect(wsOlegSeat.isLocal, isTrue);
+      expect(wsOlegSeat.isOffline, isTrue);
+
+      // 4. Joining client claims the offline player's seat
+      final observerSawOnline = Completer<void>();
+      observer.onStateUpdated = () {
+        final p = observer.node?.getPlayer(offlineOleg.id);
+        if (p != null && !p.isOffline && p.ownerId == null && !observerSawOnline.isCompleted) {
+          observerSawOnline.complete();
+        }
+      };
+
+      final client = ClientSessionEngine(
+        playerName: 'Олег',
+        hostIps: ['127.0.0.1'],
+        port: serverPort,
+        claimPlayerId: offlineOleg.id,
+      );
+
+      final connectedCompleter = Completer<void>();
+      client.onStatusChanged = (status) {
+        if (status == SyncConnectionStatus.connected && !connectedCompleter.isCompleted) {
+          connectedCompleter.complete();
+        }
+      };
+
+      await client.start();
+      await connectedCompleter.future.timeout(const Duration(seconds: 4));
+      await observerSawOnline.future.timeout(const Duration(seconds: 4));
+
+      // Host, claiming client, and observer all see Oleg as online with stats preserved
+      final claimedOleg = hostEngine.getPlayer(offlineOleg.id);
+      expect(claimedOleg?.ownerId, isNull);
+      expect(claimedOleg?.isOffline, isFalse);
+      expect(claimedOleg?.level, 4);
+      expect(claimedOleg?.gearPower, 6);
+      expect(hostEngine.registry.get(offlineOleg.id)?.isConnected, isTrue);
+
+      expect(client.selfPlayer?.id, offlineOleg.id);
+      expect(client.selfPlayer?.isOffline, isFalse);
+      expect(client.selfPlayer?.ownerId, isNull);
+      expect(client.selfPlayer?.level, 4);
+      expect(client.selfPlayer?.gearPower, 6);
+
+      // Seat is no longer claimable while online
+      expect(
+        hostEngine.hostRole.getClaimableSeats().any((s) => s.playerId == offlineOleg.id),
+        isFalse,
+      );
+
+      // 5. If the now-online player disconnects, their seat is claimable as non-offline
+      client.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final reclaimedList = hostEngine.hostRole.getClaimableSeats();
+      final reclaimedSeat = reclaimedList.firstWhere((s) => s.playerId == offlineOleg.id);
+      expect(reclaimedSeat.isLocal, isFalse);
+      expect(reclaimedSeat.isOffline, isFalse);
+
+      observer.dispose();
+    });
+
     test('Disconnected player seat is marked claimable and takeover mints new token', () async {
       // 1. Client 1 joins normally
       final client1 = ClientSessionEngine(

@@ -194,6 +194,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(transferCalled, isTrue);
+      expect(kickCalled, isFalse);
     });
   });
 }

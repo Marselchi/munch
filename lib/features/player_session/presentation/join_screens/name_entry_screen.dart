@@ -183,7 +183,7 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
                     ),
                     subtitle: Text(
                       'Уровень ${seat.level} • Сила ${seat.gearPower + seat.level} '
-                      '${seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
+                      '${seat.isOffline ? "(Офлайн)" : seat.isLocal ? "(Создан ведущим)" : "(Свободно)"}',
                     ),
                     trailing: ElevatedButton(
                       style: ElevatedButton.styleFrom(

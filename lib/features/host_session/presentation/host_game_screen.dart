@@ -19,6 +19,7 @@ import 'package:munchkin_companion/features/rules/presentation/rules_search_scre
 import 'package:munchkin_companion/sync/protocol/models.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'widgets/add_player_dialog.dart';
 import 'widgets/host_player_card.dart';
 import 'widgets/pending_requests_card.dart';
 
@@ -47,36 +48,14 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
   }
 
   void _showAddPlayerDialog() {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Добавить игрока за стол'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Имя игрока',
-            hintText: 'Например: Вася',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Отмена'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              Navigator.of(ctx).pop();
-              ref
-                  .read(hostSessionProvider.notifier)
-                  .addLocalPlayer(name.isEmpty ? 'Игрок' : name);
-            },
-            child: const Text('Добавить'),
-          ),
-        ],
-      ),
+    AddPlayerDialog.show(
+      context,
+      title: 'Добавить игрока за стол',
+      onAdd: (name, isOffline) {
+        ref
+            .read(hostSessionProvider.notifier)
+            .addLocalPlayer(name, isOffline: isOffline);
+      },
     );
   }
 
@@ -449,9 +428,10 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
 
                   final isHost = player.id == engine.hostPlayerId;
                   final clientConn = engine.registry.get(player.id);
+                  final isConnected =
+                      !isHost && clientConn != null && clientConn.isConnected;
                   final isDisconnected =
-                      !isHost &&
-                      (clientConn == null || !clientConn.isConnected);
+                      !isHost && !player.isOffline && !isConnected;
 
                   return HostPlayerCard(
                     key: ValueKey(player.id),
@@ -476,10 +456,10 @@ class _HostGameScreenState extends ConsumerState<HostGameScreen> {
                           .updateGearPower(player.id, newGear);
                     },
                     onEditTraits: () => _showTraitsPicker(player.id),
-                    onTransferHost: !isHost && !isDisconnected
+                    onTransferHost: isConnected
                         ? () => _confirmTransferHost(player.id, player.name)
                         : null,
-                    onNominateDeputy: !isHost
+                    onNominateDeputy: !isHost && !player.isOffline
                         ? () => _nominateDeputy(player.id, player.name)
                         : null,
                     onKickPlayer: !isHost

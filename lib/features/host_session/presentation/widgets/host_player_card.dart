@@ -55,10 +55,12 @@ class HostPlayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarColor = _getAvatarColor(player.id);
+    final showReconnecting = isDisconnected && !player.isOffline;
+    final canEditGear = isHostPlayer || player.isOffline;
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 220),
-      opacity: isDisconnected ? 0.65 : 1.0,
+      opacity: showReconnecting ? 0.65 : 1.0,
       child: Card(
         color: AppColors.darkCard,
         child: Padding(
@@ -123,10 +125,32 @@ class HostPlayerCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                            ] else if (player.isOffline) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.textSecondary.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Text(
+                                  'Офлайн',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
                             ],
                           ],
                         ),
-                        if (isDisconnected) ...[
+                        if (showReconnecting) ...[
                           const SizedBox(height: 2),
                           const Row(
                             children: [
@@ -390,7 +414,7 @@ class HostPlayerCard extends StatelessWidget {
                         side: const BorderSide(color: AppColors.darkCardBorder),
                       ),
                       child: InkWell(
-                        onTap: isHostPlayer
+                        onTap: canEditGear
                             ? () => _showGearDialog(context)
                             : null,
                         child: Padding(
@@ -412,7 +436,7 @@ class HostPlayerCard extends StatelessWidget {
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
-                                  if (isHostPlayer) ...[
+                                  if (canEditGear) ...[
                                     const SizedBox(width: 4),
                                     const Icon(
                                       Icons.edit,

@@ -345,8 +345,8 @@ class HostSessionNotifier extends Notifier<HostSessionState?> {
     state?.engine.removePlayer(playerId, reason: 'removed');
   }
 
-  void addLocalPlayer(String name) {
-    state?.engine.addLocalPlayer(name);
+  void addLocalPlayer(String name, {bool isOffline = false}) {
+    state?.engine.addLocalPlayer(name, isOffline: isOffline);
   }
 
   Future<void> endSession() async {

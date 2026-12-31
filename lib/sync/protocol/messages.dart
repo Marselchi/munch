@@ -236,6 +236,7 @@ class ClaimableSeat {
   final int level;
   final int gearPower;
   final bool isLocal;
+  final bool isOffline;
 
   const ClaimableSeat({
     required this.playerId,
@@ -243,6 +244,7 @@ class ClaimableSeat {
     required this.level,
     required this.gearPower,
     this.isLocal = false,
+    this.isOffline = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -251,6 +253,7 @@ class ClaimableSeat {
     'level': level,
     'gearPower': gearPower,
     'isLocal': isLocal,
+    if (isOffline) 'isOffline': isOffline,
   };
 
   factory ClaimableSeat.fromJson(Map<String, dynamic> json) => ClaimableSeat(
@@ -259,6 +262,7 @@ class ClaimableSeat {
     level: json['level'] as int? ?? 1,
     gearPower: json['gearPower'] as int? ?? 0,
     isLocal: json['isLocal'] as bool? ?? false,
+    isOffline: json['isOffline'] as bool? ?? false,
   );
 }
 

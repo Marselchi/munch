@@ -74,8 +74,9 @@ class HostRole {
 
   SessionNode get node {
     final n = _node;
-    if (n == null)
+    if (n == null) {
       throw StateError('HostRole is not attached to a SessionNode');
+    }
     return n;
   }
 
@@ -304,7 +305,7 @@ class HostRole {
     _scheduleSnapshotSave();
   }
 
-  Player addLocalPlayer(String rawName) {
+  Player addLocalPlayer(String rawName, {bool isOffline = false}) {
     final uniqueName = _resolveUniqueName(
       rawName.trim().isEmpty
           ? 'Игрок ${node.players.length + 1}'
@@ -318,6 +319,7 @@ class HostRole {
       level: 1,
       gearPower: 0,
       ownerId: node.hostPlayerId,
+      isOffline: isOffline,
     );
 
     final nextSeq = node.currentSeq + 1;
@@ -493,10 +495,6 @@ class HostRole {
     node.onStateUpdated?.call();
   }
 
-  void _checkExpiredRequests() {
-    // Requests do not expire automatically; host explicitly approves or denies them.
-  }
-
   // --- Incoming Connections & Messaging ---
 
   void handleIncomingConnection(WebSocketChannel channel) {
@@ -542,6 +540,7 @@ class HostRole {
             level: player.level,
             gearPower: player.gearPower,
             isLocal: isLocal,
+            isOffline: player.isOffline,
           ),
         );
       }

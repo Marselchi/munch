@@ -113,7 +113,6 @@ abstract final class SessionReducer {
       case HostChanged(
           :final epoch,
           :final newHostPlayerId,
-          :final ips,
           :final port
         ):
         return state.copyWith(
@@ -128,7 +127,7 @@ abstract final class SessionReducer {
       case SeatClaimed(:final playerId):
         final updatedPlayers = state.players.map((p) {
           if (p.id == playerId) {
-            return p.copyWith(clearOwnerId: true);
+            return p.copyWith(clearOwnerId: true, isOffline: false);
           }
           return p;
         }).toList();
